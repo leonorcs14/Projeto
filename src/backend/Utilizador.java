@@ -6,11 +6,13 @@ public abstract class Utilizador {
     private int id;
     private String nomeCompleto;
     private String email;
+    private String password;
 
-    public Utilizador(String nomeCompleto, String email) {
+    public Utilizador(String nomeCompleto, String email, String password) {
         this.id = contadorId++;
         this.nomeCompleto = nomeCompleto;
         this.email = email;
+        this.password=password;
     }
 
     //é para ao carregar o sistema do ficheiro, não gerar Id repetido, pq acho que ele começa dnv do zero ao voltar a abrir
@@ -37,6 +39,15 @@ public abstract class Utilizador {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    public String getPassword(){
+        return password;
+    }
+
+    public void setPassword(String password){
+        this.password=password;
+    }
+
 
     //dois usuarios são iguais se o email for igual
    @Override

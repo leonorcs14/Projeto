@@ -2,8 +2,10 @@ package backend;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.Serializable;
 
-public class Colonia {
+public class Colonia implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
 
     private int id;

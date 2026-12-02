@@ -1,7 +1,9 @@
 package backend;
+package java.io.Serializable;
 
-public class Descoberta{
+public class Descoberta implements Serializable {
 
+    private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
     private int id;
     private Missao missao;

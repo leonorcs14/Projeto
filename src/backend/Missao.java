@@ -2,8 +2,10 @@ package backend;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.Serializable;
 
-public class Missao {
+public class Missao implements Serializable{
+    private static final long serialVersionUID = 1L;
 
     public static final String PLANEADA = "planeada";
     public static final String EM_CURSO = "em curso";

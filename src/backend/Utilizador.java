@@ -1,6 +1,8 @@
 package backend;
+import java.io.Serializable;
 
-public abstract class Utilizador {
+public abstract class Utilizador implements Serializable{
+    private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
 
     private int id;

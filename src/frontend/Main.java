@@ -7,7 +7,7 @@ import backend.Colonia;
 import java.io.IOException;
 import java.util.Scanner;
 
-public class Colonias {
+public class Main {
     private static final String FICHEIRO_DADOS = "sistema_colonia.dat";
     private static Sistema sistema;
     private static Scanner scanner = new Scanner(System.in);

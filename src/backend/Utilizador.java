@@ -10,13 +10,16 @@ public abstract class Utilizador implements Serializable{
     private String email;
     private String password;
 
-    public Utilizador(String nomeCompleto, String email, String password) {
+    public Utilizador(String nomeCompleto, String email) {
         this.id = contadorId++;
         this.nomeCompleto = nomeCompleto;
         this.email = email;
-        this.password=password;
+
     }
 
+    public boolean verificarPassword(String tentativa) {
+        return password != null && password.equals(tentativa);
+    }
     //é para ao carregar o sistema do ficheiro, não gerar Id repetido, pq acho que ele começa dnv do zero ao voltar a abrir
     public static void setContadorId(int valor){
         contadorId=valor;
@@ -57,13 +60,13 @@ public abstract class Utilizador implements Serializable{
         if (this == obj) return true;
         if (obj == null || this.getClass() != obj.getClass()) return false;
         Utilizador u = (Utilizador) obj;
-        return email.equals(u.email);
+        return email.equalsIgnoreCase(u.email);
     }
 
-    //@Override
-    //public int hashCode(){
-    //return nome.toLowerCase().hashCode()
-    //}
+    @Override
+    public int hashCode() {
+        return email.toLowerCase().hashCode();
+    }
 
     @Override
     public String toString() {

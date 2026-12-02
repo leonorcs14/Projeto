@@ -1,5 +1,6 @@
 package backend;
-package java.io.Serializable;
+
+import java.io.Serializable;
 
 public class Descoberta implements Serializable {
 

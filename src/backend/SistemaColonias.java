@@ -31,9 +31,5 @@ public class SistemaColonias implements Serializable {
         colonias.remove(id);
     }
 
-    
-    public class SistemaColonias(){
-
-    }
 
 }

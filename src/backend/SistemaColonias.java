@@ -7,12 +7,10 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 public class SistemaColonias implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -34,8 +32,9 @@ public class SistemaColonias implements Serializable {
     }
 
     public static void guardar(SistemaColonias sistema, String ficheiro) throws IOException {
-        Objects.requireNonNull(sistema, "O sistema não pode ser nulo.");
-        Objects.requireNonNull(ficheiro, "O nome do ficheiro não pode ser nulo.");
+        if (sistema == null || ficheiro == null) { 
+            throw new IOException("Sistema ou ficheiro inválido.");
+        }
 
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(ficheiro))) {
             oos.writeObject(sistema);
@@ -43,7 +42,9 @@ public class SistemaColonias implements Serializable {
     }
 
     public static SistemaColonias carregar(String ficheiro) {
-        Objects.requireNonNull(ficheiro, "O nome do ficheiro não pode ser nulo.");
+        if (ficheiro == null || ficheiro.trim().isEmpty()) {
+            return new SistemaColonias();
+        }
 
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(ficheiro))) {
             SistemaColonias sistema = (SistemaColonias) ois.readObject();
@@ -52,7 +53,7 @@ public class SistemaColonias implements Serializable {
         } catch (IOException | ClassNotFoundException e) {
             System.out.println("Erro ao carregar os dados: " + e.getMessage());
             return new SistemaColonias();
-    }
+        }
     }
 
     private void atualizarContadorId() {
@@ -100,14 +101,14 @@ public class SistemaColonias implements Serializable {
         }
 
     private String normalizarEmail(String email) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("O email não pode estar vazio.");
+        if (email == null || email.trim().isEmpty()) {
+            return ""; // Retorna uma string vazia para emails nulos ou vazios
         }
         return email.trim().toLowerCase();
     }
 
     public boolean emailExiste(String email) {
-        if (email == null || email.isBlank()) {
+        if (email == null || email.trim().isEmpty()) {
             return false;
         }
     
@@ -137,7 +138,7 @@ public class SistemaColonias implements Serializable {
     //tirei a função validarEmailUnico porque não a usávamos.
 
     public Utilizador autenticar(String email, String password) {
-        if (email == null || email.isBlank() || password == null) {
+        if (email == null || email.trim().isEmpty() || password == null) {
             return null;
         }
         String alvo = email.trim().toLowerCase();
@@ -168,7 +169,7 @@ public class SistemaColonias implements Serializable {
     // =========================================================================
 
     public Colonia criarColonia(String nome, String planeta) {
-        if (nome == null || nome.isBlank() || planeta == null || planeta.isBlank()) {
+        if (nome == null || nome.trim().isEmpty() || planeta == null || planeta.trim().isEmpty()) { 
             return null;
         }
         String nomeLimpo = nome.trim();
@@ -198,7 +199,7 @@ public class SistemaColonias implements Serializable {
     }
 
     public List<Colonia> getColonias() {
-        return Collections.unmodifiableList(colonias);
+        return new ArrayList<>(colonias);
     }
 
     public List<Colonia> getTodasColonias() {
@@ -337,19 +338,26 @@ public class SistemaColonias implements Serializable {
     }
 
     public boolean removerAdministrador(int id) {
-        return administradores.removeIf(a -> a.getId() == id);
+        Iterator<Administrador> it = administradores.iterator(); 
+        while (it.hasNext()) { 
+            if (it.next().getId() == id) {
+                it.remove(); 
+                return true; 
+            } 
+        }   
+        return false; 
     }
 
     public List<Habitante> getHabitantes() {
-        return Collections.unmodifiableList(habitantes);
+        return new ArrayList<>(habitantes);
     }
 
     public List<GestorColonia> getGestores() {
-        return Collections.unmodifiableList(gestores);
+        return new ArrayList<>(gestores);
     }
 
     public List<Administrador> getAdministradores() {
-        return Collections.unmodifiableList(administradores);
+        return new ArrayList<>(administradores);
     }
 
     // =========================================================================
@@ -357,7 +365,7 @@ public class SistemaColonias implements Serializable {
     // =========================================================================
 
     public Missao criarMissao(String designacao, String objetivo, GestorColonia gestor) {
-        if (designacao == null || designacao.isBlank() || objetivo == null || objetivo.isBlank()
+        if (designacao == null || designacao.trim().isEmpty() || objetivo == null || objetivo.trim().isEmpty()
                 || gestor == null || !gestores.contains(gestor)) {
             return null;
         }
@@ -424,12 +432,18 @@ public class SistemaColonias implements Serializable {
         if (missao.getGestor() != null) {
             missao.getGestor().removerMissao();
         }
-        descobertas.removeIf(d -> missao.equals(d.getMissao()));
+        Iterator<Descoberta> it = descobertas.iterator();
+        while (it.hasNext()) { 
+            Descoberta d = it.next(); 
+            if (missao.equals(d.getMissao())) { 
+                it.remove(); 
+            } 
+        } 
         return missoes.remove(missao);
     }
 
     public List<Missao> getMissoes() {
-        return Collections.unmodifiableList(missoes);
+        return new ArrayList<>(missoes);
     }
 
     // =========================================================================
@@ -441,9 +455,9 @@ public class SistemaColonias implements Serializable {
         Missao missao = getMissao(missaoId);
         Habitante habitante = getHabitante(habitanteId);
         if (missao == null || habitante == null || !missao.temParticipante(habitante)
-            || tipoDescoberta == null || tipoDescoberta.isBlank()
-            || data == null || data.isBlank()
-            || descricao == null || descricao.isBlank()) {
+            || tipoDescoberta == null || tipoDescoberta.trim().isEmpty()
+            || data == null || data.trim().isEmpty()
+            || descricao == null || descricao.trim().isEmpty()) {
         return null;
         }
 
@@ -454,11 +468,18 @@ public class SistemaColonias implements Serializable {
 }
 
     public boolean removerDescoberta(int descobertaId) {
-        return descobertas.removeIf(d -> d.getId() == descobertaId);
+        Iterator<Descoberta> it = descobertas.iterator();
+        while (it.hasNext()) { 
+            if (it.next().getId() == descobertaId) { 
+                it.remove(); 
+                return true; 
+            } 
+        }
+        return false;
     }
 
     public List<Descoberta> getDescobertas() {
-        return Collections.unmodifiableList(descobertas);
+        return new ArrayList<>(descobertas);
     }
 
     // =========================================================================

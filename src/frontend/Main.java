@@ -7,13 +7,13 @@ import backend.Colonia;
 import java.io.IOException;
 import java.util.Scanner;
 
-public class Colonias {
+public class Main {
     private static final String FICHEIRO_DADOS = "sistema_colonia.dat";
-    private static Sistema sistema;
+    private static SistemaColonias sistema;
     private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
-        sistema = Sistema.carregar(FICHEIRO_DADOS);
+        sistema = SistemaColonias.carregar(FICHEIRO_DADOS);
         
         int opcao;
         do {
@@ -43,7 +43,7 @@ public class Colonias {
                     break;
                 case 5:
                     try {
-                        Sistema.guardar(sistema, FICHEIRO_DADOS);
+                        SistemaColonias.guardar(sistema, FICHEIRO_DADOS);
                         System.out.println("Dados guardados com sucesso. Até breve!");
                     } catch (IOException e) {
                         System.out.println("Erro ao guardar os dados: " + e.getMessage());

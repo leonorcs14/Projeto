@@ -9,6 +9,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -133,11 +134,7 @@ public class SistemaColonias implements Serializable {
         return false;
     }
 
-    private void validarEmailUnico(String email) {
-        if (emailExiste(email)) {
-            throw new IllegalArgumentException("Já existe um utilizador registado com o email: " + email.trim());
-        }
-    }
+    //tirei a função validarEmailUnico porque não a usávamos.
 
     public Utilizador autenticar(String email, String password) {
         if (email == null || email.isBlank() || password == null) {
@@ -210,13 +207,14 @@ public class SistemaColonias implements Serializable {
 
     public boolean removerColonia(int id) {
         Colonia alvo = getColonia(id);
-        if (alvo == null) {
-            return false;
-        }
-        habitantes.removeIf(h -> alvo.equals(h.getColonia()));
-        descobertas.removeIf(d -> d.getMissao() != null && d.getMissao().getEquipa().stream()
-                .anyMatch(h -> alvo.equals(h.getColonia())));
-        return colonias.remove(alvo);
+        if (alvo == null) { 
+            return false; 
+        } 
+        List<Habitante> habitantesColonia = new ArrayList<>(alvo.getHabitantes()); 
+        for (Habitante h : habitantesColonia) {
+            removerHabitante(h.getId()); 
+        } 
+        return colonias.remove(alvo); 
     }
 
     // =========================================================================
@@ -225,9 +223,12 @@ public class SistemaColonias implements Serializable {
 
     public Habitante criarHabitante(String tipo, String nome, String email, String profissao,
                                       Colonia colonia, String detalhe, String password) {
-        if (nome == null || nome.isBlank() || profissao == null || profissao.isBlank()
-                || colonia == null || password == null || password.isBlank()) {
-            return null;
+        
+        if (nome == null || nome.trim().isEmpty() 
+            || email == null || email.trim().isEmpty() 
+            || profissao == null || profissao.trim().isEmpty() 
+            || colonia == null || password == null || password.trim().isEmpty()) { 
+        return null;
         }
         if (getColonia(colonia.getId()) == null || emailExiste(email)) {
             return null;
@@ -239,24 +240,16 @@ public class SistemaColonias implements Serializable {
         String tipoLimpo = tipo == null ? "" : tipo.trim().toLowerCase();
 
         Habitante novo;
-        switch (tipoLimpo) {
-            case "1":
-            case "cientista":
-                novo = new Cientista(nomeLimpo, emailLimpo, profissaoLimpa, colonia,
-                        detalhe == null ? "" : detalhe.trim(), password);
-                break;
-            case "2":
-            case "engenheiro":
-                novo = new Engenheiro(nomeLimpo, emailLimpo, profissaoLimpa, colonia,
-                        detalhe == null ? "" : detalhe.trim(), password);
-                break;
-            case "3":
-            case "explorador":
-                novo = new Explorador(nomeLimpo, emailLimpo, profissaoLimpa, colonia, password);
-                break;
-            default:
-                return null;
-        }
+        String detalheLimpo = detalhe == null ? "" : detalhe.trim(); 
+        if ("1".equals(tipoLimpo) || "cientista".equals(tipoLimpo)) { 
+            novo = new Cientista(nomeLimpo, emailLimpo, profissaoLimpa, colonia, detalheLimpo, password); 
+        } else if ("2".equals(tipoLimpo) || "engenheiro".equals(tipoLimpo)) { 
+            novo = new Engenheiro(nomeLimpo, emailLimpo, profissaoLimpa, colonia, detalheLimpo, password); 
+        } else if ("3".equals(tipoLimpo) || "explorador".equals(tipoLimpo)) {
+            novo = new Explorador(nomeLimpo, emailLimpo, profissaoLimpa, colonia, password);
+        } else {
+            return null; 
+        } 
 
         habitantes.add(novo);
         colonia.adicionarHabitante(novo);
@@ -264,18 +257,24 @@ public class SistemaColonias implements Serializable {
     }
 
     public GestorColonia criarGestor(String nome, String email, String password) {
-        if (nome == null || nome.isBlank() || password == null || password.isBlank() || emailExiste(email)) {
-            return null;
-        }
+        if (nome == null || nome.trim().isEmpty()
+            || email == null || email.trim().isEmpty() 
+            || password == null || password.trim().isEmpty()
+            || emailExiste(email)) {
+        return null;
+    }
         GestorColonia gestor = new GestorColonia(nome.trim(), normalizarEmail(email), password);
         gestores.add(gestor);
         return gestor;
     }
 
     public Administrador criarAdministrador(String nome, String email, String password) {
-        if (nome == null || nome.isBlank() || password == null || password.isBlank() || emailExiste(email)) {
-            return null;
-        }
+        if (nome == null || nome.trim().isEmpty() 
+            || email == null || email.trim().isEmpty() 
+            || password == null || password.trim().isEmpty()
+            || emailExiste(email)) {
+        return null;
+    }
         Administrador admin = new Administrador(nome.trim(), normalizarEmail(email), password);
         administradores.add(admin);
         return admin;
@@ -316,6 +315,13 @@ public class SistemaColonias implements Serializable {
         for (Missao m : missoes) {
             m.removerParticipante(alvo);
         }
+        Iterator<Descoberta> it = descobertas.iterator();
+        while (it.hasNext()) { 
+            Descoberta d = it.next();
+            if (d.getHabitante() != null && d.getHabitante().equals(alvo)) { 
+                it.remove();
+            } 
+        } 
         if (alvo.getColonia() != null) {
             alvo.getColonia().removerHabitante(alvo);
         }
@@ -323,7 +329,11 @@ public class SistemaColonias implements Serializable {
     }
 
     public boolean removerGestor(int id) {
-        return gestores.removeIf(g -> g.getId() == id);
+        GestorColonia alvo = getGestor(id); 
+        if (alvo == null || alvo.getMissoesSupervisionadas() > 0) { 
+            return false; 
+        } 
+        return gestores.remove(alvo); 
     }
 
     public boolean removerAdministrador(int id) {

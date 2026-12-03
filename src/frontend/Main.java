@@ -9,7 +9,7 @@ import java.util.Scanner;
 public class Main {
     private static final String FICHEIRO_DADOS = "sistema_colonia.dat";
     private static SistemaColonias sistema;
-    private static Scanner scanner = new Scanner(System.in);
+    private static final Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
         sistema = SistemaColonias.carregar(FICHEIRO_DADOS);

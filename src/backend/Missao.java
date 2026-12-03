@@ -13,11 +13,11 @@ public class Missao implements Serializable{
 
     private static int contadorId=1;
 
-    private int id;
+    private final int id;
     private String designacao;
     private String objetivo;
-    private List<Habitante> equipa;
-    private GestorColonia gestor;
+    private final List<Habitante> equipa;
+    private final GestorColonia gestor;
     private String estado;
 
 
@@ -100,6 +100,11 @@ public class Missao implements Serializable{
 
         return id == missao.id;
     }
+
+    @Override 
+    public int hashCode() { 
+        return Integer.hashCode(id);
+    } 
 
     @Override
     public String toString() {

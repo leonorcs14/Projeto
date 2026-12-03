@@ -1,9 +1,8 @@
 package frontend;
 
-import backend.SistemaColonias;
-import backend.Habitante;
 import backend.Colonia;
-
+import backend.Habitante;
+import backend.SistemaColonias;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -86,9 +85,9 @@ public class Main {
             System.out.println("Não há habitantes registados.");
         } else {
             for (Habitante h : sistema.getHabitantes()) {
-                System.out.println(h + " | Colónia: " + h.getColonia().getNome() + 
-                                   " | Missões: " + sistema.contarMissoes(h) + 
-                                   " | Descobertas: " + sistema.contarDescobertas(h));
+                System.out.println(h + " | Colónia: " + h.getColonia().getNome() 
+                        + " | Missões: " + sistema.contarMissoes(h) 
+                        + " | Descobertas: " + sistema.contarDescobertas(h)); 
             }
         }
     }
@@ -129,6 +128,10 @@ public class Main {
         String nome = scanner.nextLine();
         System.out.print("Email: ");
         String email = scanner.nextLine();
+        System.out.print("Profissão: "); 
+        String profissao = scanner.nextLine(); 
+        System.out.print("Password: "); 
+        String password = scanner.nextLine(); 
 
         String detalhe = "";
         if (tipo.equals("1")) {
@@ -139,7 +142,7 @@ public class Main {
             detalhe = scanner.nextLine();
         }
 
-        Habitante h = sistema.criarHabitante(tipo, nome, email, coloniaEscolhida, detalhe);
+        Habitante h = sistema.criarHabitante(tipo, nome, email, profissao, coloniaEscolhida, detalhe, password);
         if (h != null) {
             System.out.println("Habitante criado com sucesso: " + h);
         } else {

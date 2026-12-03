@@ -26,6 +26,10 @@ public class Descoberta implements Serializable {
         return id;
     }
 
+    public static void setContadorId(int valor) {
+        contadorId = valor;
+    }
+
     public Missao getMissao() {
         return missao;
     }

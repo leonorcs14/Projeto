@@ -1,8 +1,8 @@
 package backend;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.io.Serializable;
 
 public class Missao implements Serializable{
     private static final long serialVersionUID = 1L;
@@ -32,6 +32,10 @@ public class Missao implements Serializable{
 
     public int getId() {
         return id;
+    }
+
+    public static void setContadorId(int valor) {
+        contadorId = valor;
     }
 
     public String getDesignacao() {

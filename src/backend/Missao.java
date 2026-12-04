@@ -1,8 +1,8 @@
 package backend;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.io.Serializable;
 
 public class Missao implements Serializable{
     private static final long serialVersionUID = 1L;
@@ -13,11 +13,11 @@ public class Missao implements Serializable{
 
     private static int contadorId=1;
 
-    private int id;
+    private final int id;
     private String designacao;
     private String objetivo;
-    private List<Habitante> equipa;
-    private GestorColonia gestor;
+    private final List<Habitante> equipa;
+    private final GestorColonia gestor;
     private String estado;
 
 
@@ -32,6 +32,10 @@ public class Missao implements Serializable{
 
     public int getId() {
         return id;
+    }
+
+    public static void setContadorId(int valor) {
+        contadorId = valor;
     }
 
     public String getDesignacao() {
@@ -96,6 +100,11 @@ public class Missao implements Serializable{
 
         return id == missao.id;
     }
+
+    @Override 
+    public int hashCode() { 
+        return Integer.hashCode(id);
+    } 
 
     @Override
     public String toString() {

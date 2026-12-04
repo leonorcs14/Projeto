@@ -3,8 +3,8 @@ package backend;
 public class GestorColonia extends Utilizador{
     private int missoesSupervisionadas;
     
-    public GestorColonia(String nomeCompleto, String email){
-        super(nomeCompleto, email);
+    public GestorColonia(String nomeCompleto, String email, String password){
+        super(nomeCompleto, email, password);
         this.missoesSupervisionadas = 0;
     }
 

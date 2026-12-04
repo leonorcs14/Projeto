@@ -1,13 +1,14 @@
 package backend;
-package java.io.Serializable;
+
+import java.io.Serializable;
 
 public class Descoberta implements Serializable {
 
     private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
-    private int id;
-    private Missao missao;
-    private Habitante habitante;
+    private final int id; 
+    private final Missao missao; 
+    private final Habitante habitante;
     private String tipoDescoberta;
     private String data;
     private String descricao;
@@ -23,6 +24,10 @@ public class Descoberta implements Serializable {
 
     public int getId() {
         return id;
+    }
+
+    public static void setContadorId(int valor) {
+        contadorId = valor;
     }
 
     public Missao getMissao() {
@@ -65,6 +70,11 @@ public class Descoberta implements Serializable {
         if (obj == null || this.getClass() != obj.getClass()) return false;
         Descoberta d = (Descoberta) obj;
         return id == d.id;
+    }
+
+    @Override
+    public int hashCode() { 
+        return Integer.hashCode(id);
     }
 
     @Override

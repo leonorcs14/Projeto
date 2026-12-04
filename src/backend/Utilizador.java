@@ -5,7 +5,7 @@ public abstract class Utilizador implements Serializable{
     private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
 
-    private int id;
+    private final int id;
     private String nomeCompleto;
     private String email;
     private String password;
@@ -53,20 +53,18 @@ public abstract class Utilizador implements Serializable{
         this.password=password;
     }
 
-
-    //dois usuarios são iguais se o email for igual
    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || this.getClass() != obj.getClass()) return false;
         Utilizador u = (Utilizador) obj;
-        return email.equalsIgnoreCase(u.email);
+        return email != null && email.equals(u.email);
     }
 
-    @Override
-    public int hashCode() {
-        return email.toLowerCase().hashCode();
-    }
+    @Override 
+    public int hashCode() { 
+        return email == null ? 0 : email.hashCode(); 
+    } 
 
     @Override
     public String toString() {

@@ -1,17 +1,17 @@
 package backend;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.io.Serializable;
 
 public class Colonia implements Serializable {
     private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
 
-    private int id;
+    private final int id;
     private String nome;
     private String planeta;
-    private List<Habitante> habitantes;
+    private final List<Habitante> habitantes;
     private int missoesConcluidas;
 
     public Colonia(String nome, String planeta) {
@@ -85,10 +85,10 @@ public class Colonia implements Serializable {
         return nome.equals(c.nome);
     }
 
-    //@Override
-    //public int hashCode(){
-    //return nome.toLowerCase().hashCode()
-    //}
+    @Override
+    public int hashCode(){
+        return Integer.hashCode(id);
+    }
 
     @Override
     public String toString() {

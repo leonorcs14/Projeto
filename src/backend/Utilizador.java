@@ -10,16 +10,13 @@ public abstract class Utilizador implements Serializable{
     private String email;
     private String password;
 
-    public Utilizador(String nomeCompleto, String email) {
+    public Utilizador(String nomeCompleto, String email, String password) {
         this.id = contadorId++;
         this.nomeCompleto = nomeCompleto;
         this.email = email;
-
+        this.password=password;
     }
 
-    public boolean verificarPassword(String tentativa) {
-        return password != null && password.equals(tentativa);
-    }
     //é para ao carregar o sistema do ficheiro, não gerar Id repetido, pq acho que ele começa dnv do zero ao voltar a abrir
     public static void setContadorId(int valor){
         contadorId=valor;

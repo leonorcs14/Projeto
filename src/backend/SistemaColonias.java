@@ -168,14 +168,14 @@ public class SistemaColonias implements Serializable {
     // COLÓNIAS
     // =========================================================================
 
-    public Colonia criarColonia(String nome, String planeta) {
+    public Colonia criarColonia(String nome, String planeta) throws DuplicadoException, DadosInvalidosException {
         if (nome == null || nome.trim().isEmpty() || planeta == null || planeta.trim().isEmpty()) { 
-            return null;
+            throw new DadosInvalidosException("Nome da colónia e planeta são obrigatórios.");
         }
         String nomeLimpo = nome.trim();
         for (Colonia c : colonias) {
             if (c.getNome() != null && c.getNome().equalsIgnoreCase(nomeLimpo)) {
-                return null;
+                throw new DuplicadoException("Já existe uma colónia com o nome: " + nomeLimpo);
             }
         }
         Colonia nova = new Colonia(nomeLimpo, planeta.trim());
@@ -189,13 +189,13 @@ public class SistemaColonias implements Serializable {
         }
     }
 
-    public Colonia getColonia(int id) {
+    public Colonia getColonia(int id) throws NaoEncontradoException {
         for (Colonia c : colonias) {
             if (c.getId() == id) {
                 return c;
             }
         }
-        return null;
+        throw new NaoEncontradoException("Colónia não encontrada com o ID: " + id);
     }
 
     public List<Colonia> getColonias() {
@@ -207,16 +207,18 @@ public class SistemaColonias implements Serializable {
     }
 
     public boolean removerColonia(int id) {
-        Colonia alvo = getColonia(id);
-        if (alvo == null) { 
-            return false; 
-        } 
-        List<Habitante> habitantesColonia = new ArrayList<>(alvo.getHabitantes()); 
-        for (Habitante h : habitantesColonia) {
-            removerHabitante(h.getId()); 
-        } 
-        return colonias.remove(alvo); 
+        try { 
+            Colonia alvo = getColonia(id);
+            List<Habitante> habitantesColonia = new ArrayList<>(alvo.getHabitantes());
+            for (Habitante h : habitantesColonia) {
+                removerHabitante(h.getId());
+            }
+            return colonias.remove(alvo);
+        } catch (NaoEncontradoException e) {
+            return false;
+        }
     }
+    
 
     // =========================================================================
     // HABITANTES, GESTORES E ADMINISTRADORES
@@ -231,8 +233,14 @@ public class SistemaColonias implements Serializable {
             || colonia == null || password == null || password.trim().isEmpty()) { 
         return null;
         }
-        if (getColonia(colonia.getId()) == null || emailExiste(email)) {
-            return null;
+
+        try {  //exception ao ver se a colónia existe, se não existir, devolve null.
+            getColonia(colonia.getId()); 
+        } catch (NaoEncontradoException e) { 
+            return null; 
+        }
+        if (emailExiste(email)) { 
+            return null; 
         }
 
         String emailLimpo = normalizarEmail(email);
@@ -513,7 +521,13 @@ public class SistemaColonias implements Serializable {
     }
 
     public Map<String, Integer> estatisticasPorColonia(int coloniaId) {
-        Colonia colonia = getColonia(coloniaId);
+        Colonia colonia = null;
+        try { //exception ao ver se a colónia existe, se não existir, devolve null.
+            colonia = getColonia(coloniaId); 
+        } catch (NaoEncontradoException e) { 
+            colonia = null; 
+        }
+
         int totalHabitantes = 0;
         int totalMissoes = 0;
         int totalDescobertas = 0;

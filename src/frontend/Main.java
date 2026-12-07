@@ -1,10 +1,13 @@
 package frontend;
 
 import backend.Colonia;
+import backend.DadosInvalidosException;
+import backend.DuplicadoException;
 import backend.Habitante;
 import backend.SistemaColonias;
 import java.io.IOException;
 import java.util.Scanner;
+
 
 public class Main {
     private static final String FICHEIRO_DADOS = "sistema_colonia.dat";
@@ -71,11 +74,11 @@ public class Main {
         System.out.print("Nome do planeta: ");
         String planeta = scanner.nextLine();
         
-        Colonia c = sistema.criarColonia(nome, planeta);
-        if (c != null) {
+        try {
+            Colonia c = sistema.criarColonia(nome, planeta);
             System.out.println("Colónia criada com sucesso: " + c);
-        } else {
-            System.out.println("Erro ao criar colónia (nome duplicado ou inválido).");
+        } catch (DadosInvalidosException | DuplicadoException e) { 
+            System.out.println("Erro ao criar colónia: " + e.getMessage()); 
         }
     }
 

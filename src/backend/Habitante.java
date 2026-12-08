@@ -24,7 +24,11 @@ public class Habitante extends Utilizador{
 
     @Override
     public String toString() {
-        return "Habitante ( " + super.toString() + ", profissao=" + profissao + ", colonia=" + colonia.getNome() + " )";
+        String nomeColonia = "Sem colónia";
+        if (colonia != null) { //no caso de colónia ser null, não dá para chamar o getNome() porque dá NullPointerException
+            nomeColonia = colonia.getNome();
+        }
+        return "Habitante ( " + super.toString() + ", profissao=" + profissao + ", colonia=" + nomeColonia + " )";
     }
     
 }

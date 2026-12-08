@@ -1,13 +1,19 @@
 package frontend;
 
+import backend.Administrador;
 import backend.Colonia;
 import backend.DadosInvalidosException;
+import backend.Descoberta;
 import backend.DuplicadoException;
+import backend.GestorColonia;
 import backend.Habitante;
+import backend.Missao;
+import backend.NaoEncontradoException;
 import backend.SistemaColonias;
+import backend.Utilizador;
 import java.io.IOException;
+import java.util.Map;
 import java.util.Scanner;
-
 
 public class Main {
     private static final String FICHEIRO_DADOS = "sistema_colonia.dat";
@@ -16,19 +22,83 @@ public class Main {
 
     public static void main(String[] args) {
         sistema = SistemaColonias.carregar(FICHEIRO_DADOS);
-        
+        if (sistema == null) {
+            sistema = new SistemaColonias();
+        }
+
+        garantirAdministradorInicial();
+
+        boolean sairAplicacao = false;
+        while (!sairAplicacao) {
+            Utilizador utilizadorAtual = ecraLogin();
+            if (utilizadorAtual == null) {
+                sairAplicacao = true;
+            } else if (utilizadorAtual instanceof Administrador) {
+                sairAplicacao = menuAdministrador((Administrador) utilizadorAtual);
+            } else if (utilizadorAtual instanceof GestorColonia) {
+                sairAplicacao = menuGestor((GestorColonia) utilizadorAtual);
+            } else if (utilizadorAtual instanceof Habitante) {
+                sairAplicacao = menuHabitante((Habitante) utilizadorAtual);
+            }
+        }
+
+        guardarDados();
+    }
+
+    private static void garantirAdministradorInicial() {
+        if (sistema.autenticar("admin@colonia.pt", "admin123") == null) {
+            sistema.criarAdministrador("Administrador Principal", "admin@colonia.pt", "admin123");
+        }
+    }
+
+    private static Utilizador ecraLogin() {
+        System.out.println("\n=== AUTENTICAÇÃO - SISTEMA DE COLÓNIAS ESPACIAIS ===");
+        System.out.println("1. Iniciar sessão");
+        System.out.println("2. Guardar e sair");
+        System.out.print("Escolha uma opção: ");
+        int op = lerInteiro();
+
+        if (op == 2) {
+            return null;
+        }
+        if (op != 1) {
+            System.out.println("Opção inválida!");
+            return ecraLogin();
+        }
+
+        System.out.print("Email: ");
+        String email = scanner.nextLine();
+        System.out.print("Password: ");
+        String password = scanner.nextLine();
+
+        Utilizador u = sistema.autenticar(email, password);
+        if (u == null) {
+            System.out.println("Credenciais inválidas!");
+            return ecraLogin();
+        }
+
+        System.out.println("Bem-vindo(a), " + u.getNomeCompleto() + "!");
+        return u;
+    }
+
+    private static boolean menuAdministrador(Administrador admin) {
         int opcao;
         do {
-            System.out.println("\n=== SISTEMA DE GESTÃO DE COLÓNIAS ESPACIAIS ===");
+            System.out.println("\n=== MENU ADMINISTRADOR (" + admin.getNomeCompleto() + ") ===");
             System.out.println("1. Listar Colónias");
             System.out.println("2. Criar Colónia");
-            System.out.println("3. Listar Habitantes");
-            System.out.println("4. Criar Habitante");
-            System.out.println("5. Guardar e Sair");
+            System.out.println("3. Remover Colónia");
+            System.out.println("4. Ver Estatísticas por Colónia");
+            System.out.println("5. Listar Habitantes");
+            System.out.println("6. Criar Habitante");
+            System.out.println("7. Remover Habitante");
+            System.out.println("8. Criar Gestor de Colónia");
+            System.out.println("9. Criar Administrador");
+            System.out.println("10. Terminar sessão (Logout)");
+            System.out.println("0. Guardar e Sair");
             System.out.print("Escolha uma opção: ");
-            
-            opcao = scanner.nextInt();
-            scanner.nextLine(); // Limpar o buffer
+
+            opcao = lerInteiro();
 
             switch (opcao) {
                 case 1:
@@ -38,23 +108,241 @@ public class Main {
                     criarColonia();
                     break;
                 case 3:
-                    listarHabitantes();
+                    removerColonia();
                     break;
                 case 4:
-                    criarHabitante();
+                    verEstatisticasColonia();
                     break;
                 case 5:
-                    try {
-                        SistemaColonias.guardar(sistema, FICHEIRO_DADOS);
-                        System.out.println("Dados guardados com sucesso. Até breve!");
-                    } catch (IOException e) {
-                        System.out.println("Erro ao guardar os dados: " + e.getMessage());
-                    }
+                    listarHabitantes();
                     break;
+                case 6:
+                    criarHabitante();
+                    break;
+                case 7:
+                    removerHabitante();
+                    break;
+                case 8:
+                    criarGestor();
+                    break;
+                case 9:
+                    criarAdministrador();
+                    break;
+                case 10:
+                    System.out.println("Sessão terminada.");
+                    return false;
+                case 0:
+                    return true;
                 default:
                     System.out.println("Opção inválida!");
             }
-        } while (opcao != 5);
+        } while (true);
+    }
+
+    private static boolean menuGestor(GestorColonia gestor) {
+        int opcao;
+        do {
+            System.out.println("\n=== MENU GESTOR DE COLÓNIA (" + gestor.getNomeCompleto() + ") ===");
+            System.out.println("1. Criar Missão");
+            System.out.println("2. Listar Missões");
+            System.out.println("3. Adicionar Participante a Missão");
+            System.out.println("4. Remover Participante de Missão");
+            System.out.println("5. Alterar Estado de Missão");
+            System.out.println("6. Remover Missão");
+            System.out.println("7. Terminar sessão (Logout)");
+            System.out.println("0. Guardar e Sair");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = lerInteiro();
+
+            switch (opcao) {
+                case 1:
+                    criarMissao(gestor);
+                    break;
+                case 2:
+                    listarMissoes();
+                    break;
+                case 3:
+                    gerirParticipanteMissao(true);
+                    break;
+                case 4:
+                    gerirParticipanteMissao(false);
+                    break;
+                case 5:
+                    alterarEstadoMissao();
+                    break;
+                case 6:
+                    removerMissao();
+                    break;
+                case 7:
+                    System.out.println("Sessão terminada.");
+                    return false;
+                case 0:
+                    return true;
+                default:
+                    System.out.println("Opção inválida!");
+            }
+        } while (true);
+    }
+
+    private static void criarMissao(GestorColonia gestor) {
+        System.out.print("Designação da missão: ");
+        String designacao = scanner.nextLine();
+        System.out.print("Objetivo da missão: ");
+        String objetivo = scanner.nextLine();
+
+        Missao m = sistema.criarMissao(designacao, objetivo, gestor);
+        if (m != null) {
+            System.out.println("Missão criada com sucesso: " + m);
+        } else {
+            System.out.println("Não foi possível criar a missão (verifique os campos).");
+        }
+    }
+
+    private static void listarMissoes() {
+        System.out.println("\n--- Missões Registadas ---");
+        if (sistema.getMissoes().isEmpty()) {
+            System.out.println("Não há missões registadas.");
+        } else {
+            for (Missao m : sistema.getMissoes()) {
+                System.out.println(m);
+            }
+        }
+    }
+
+    private static void gerirParticipanteMissao(boolean adicionar) {
+        listarMissoes();
+        if (sistema.getMissoes().isEmpty() || sistema.getHabitantes().isEmpty()) {
+            System.out.println("Certifique-se de que existem missões e habitantes registados.");
+            return;
+        }
+
+        System.out.print("ID da missão: ");
+        int missaoId = lerInteiro();
+
+        listarHabitantes();
+        System.out.print("ID do habitante: ");
+        int habitanteId = lerInteiro();
+
+        boolean ok;
+        if (adicionar) {
+            ok = sistema.adicionarParticipante(missaoId, habitanteId);
+        } else {
+            ok = sistema.removerParticipante(missaoId, habitanteId);
+        }
+
+        if (ok) {
+            System.out.println(adicionar ? "Participante adicionado." : "Participante removido.");
+        } else {
+            System.out.println("Operação não concluída (verifique os IDs ou se já participa).");
+        }
+    }
+
+    private static void alterarEstadoMissao() {
+        listarMissoes();
+        if (sistema.getMissoes().isEmpty()) {
+            return;
+        }
+
+        System.out.print("ID da missão: ");
+        int missaoId = lerInteiro();
+        System.out.println("Novo estado (" + Missao.PLANEADA + ", " + Missao.EM_CURSO + ", " + Missao.CONCLUIDA + "):");
+        String novoEstado = scanner.nextLine();
+
+        if (sistema.alterarEstado(missaoId, novoEstado)) {
+            System.out.println("Estado atualizado com sucesso.");
+        } else {
+            System.out.println("Não foi possível alterar o estado (ID inválido ou estado incorreto).");
+        }
+    }
+
+    private static void removerMissao() {
+        listarMissoes();
+        if (sistema.getMissoes().isEmpty()) {
+            return;
+        }
+
+        System.out.print("ID da missão a remover: ");
+        int missaoId = lerInteiro();
+
+        if (sistema.removerMissao(missaoId)) {
+            System.out.println("Missão removida com sucesso.");
+        } else {
+            System.out.println("Missão não encontrada.");
+        }
+    }
+
+    private static boolean menuHabitante(Habitante habitante) {
+        int opcao;
+        do {
+            System.out.println("\n=== MENU HABITANTE (" + habitante.getNomeCompleto() + ") ===");
+            System.out.println("1. Listar Missões");
+            System.out.println("2. Ver Minhas Contagens (Missões e Descobertas)");
+            System.out.println("3. Registar Descoberta");
+            System.out.println("4. Listar Descobertas");
+            System.out.println("5. Terminar sessão (Logout)");
+            System.out.println("0. Guardar e Sair");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = lerInteiro();
+
+            switch (opcao) {
+                case 1:
+                    listarMissoes();
+                    break;
+                case 2:
+                    System.out.println("Missões em que participa: " + sistema.contarMissoes(habitante));
+                    System.out.println("Descobertas registadas: " + sistema.contarDescobertas(habitante));
+                    break;
+                case 3:
+                    registarDescoberta(habitante);
+                    break;
+                case 4:
+                    listarDescobertas();
+                    break;
+                case 5:
+                    System.out.println("Sessão terminada.");
+                    return false;
+                case 0:
+                    return true;
+                default:
+                    System.out.println("Opção inválida!");
+            }
+        } while (true);
+    }
+
+    private static void registarDescoberta(Habitante habitante) {
+        listarMissoes();
+        if (sistema.getMissoes().isEmpty()) {
+            return;
+        }
+
+        System.out.print("ID da missão em que participa: ");
+        int missaoId = lerInteiro();
+        System.out.print("Tipo de descoberta: ");
+        String tipo = scanner.nextLine();
+        System.out.print("Data: ");
+        String data = scanner.nextLine();
+        System.out.print("Descrição: ");
+        String descricao = scanner.nextLine();
+
+        Descoberta d = sistema.registarDescoberta(missaoId, habitante.getId(), tipo, data, descricao);
+        if (d != null) {
+            System.out.println("Descoberta registada com sucesso: " + d);
+        } else {
+            System.out.println("Não foi possível registar (verifique se participa na missão e se todos os campos estão preenchidos).");
+        }
+    }
+
+    private static void listarDescobertas() {
+        System.out.println("\n--- Descobertas Registadas ---");
+        if (sistema.getDescobertas().isEmpty()) {
+            System.out.println("Não há descobertas registadas.");
+        } else {
+            for (Descoberta d : sistema.getDescobertas()) {
+                System.out.println(d);
+            }
+        }
     }
 
     private static void listarColonias() {
@@ -73,12 +361,48 @@ public class Main {
         String nome = scanner.nextLine();
         System.out.print("Nome do planeta: ");
         String planeta = scanner.nextLine();
-        
+
         try {
             Colonia c = sistema.criarColonia(nome, planeta);
             System.out.println("Colónia criada com sucesso: " + c);
-        } catch (DadosInvalidosException | DuplicadoException e) { 
-            System.out.println("Erro ao criar colónia: " + e.getMessage()); 
+        } catch (DadosInvalidosException | DuplicadoException e) {
+            System.out.println("Erro ao criar colónia: " + e.getMessage());
+        }
+    }
+
+    private static void removerColonia() {
+        listarColonias();
+        if (sistema.getColonias().isEmpty()) {
+            return;
+        }
+        System.out.print("ID da colónia a remover: ");
+        int id = lerInteiro();
+
+        boolean removida = sistema.removerColonia(id);
+        if (removida) {
+            System.out.println("Colónia removida com sucesso.");
+        } else {
+            System.out.println("Colónia não encontrada ou não foi possível remover.");
+        }
+    }
+
+    private static void verEstatisticasColonia() {
+        listarColonias();
+        if (sistema.getColonias().isEmpty()) {
+            return;
+        }
+        System.out.print("ID da colónia: ");
+        int id = lerInteiro();
+
+        try {
+            sistema.getColonia(id);
+            Map<String, Integer> stats = sistema.estatisticasPorColonia(id);
+            System.out.println("--- Estatísticas ---");
+            for (Map.Entry<String, Integer> entry : stats.entrySet()) {
+                System.out.println(entry.getKey() + ": " + entry.getValue());
+            }
+        } catch (NaoEncontradoException e) {
+            System.out.println("Erro: " + e.getMessage());
         }
     }
 
@@ -88,9 +412,13 @@ public class Main {
             System.out.println("Não há habitantes registados.");
         } else {
             for (Habitante h : sistema.getHabitantes()) {
-                System.out.println(h + " | Colónia: " + h.getColonia().getNome() 
-                        + " | Missões: " + sistema.contarMissoes(h) 
-                        + " | Descobertas: " + sistema.contarDescobertas(h)); 
+                String nomeColonia = (h.getColonia() != null) ? h.getColonia().getNome() : "Sem colónia";
+                System.out.println("ID: " + h.getId()
+                        + " | Nome: " + h.getNomeCompleto()
+                        + " | Email: " + h.getEmail()
+                        + " | Colónia: " + nomeColonia
+                        + " | Missões: " + sistema.contarMissoes(h)
+                        + " | Descobertas: " + sistema.contarDescobertas(h));
             }
         }
     }
@@ -100,14 +428,13 @@ public class Main {
             System.out.println("Primeiro precisa de criar pelo menos uma colónia!");
             return;
         }
-        
+
         System.out.println("Selecione a colónia:");
         for (Colonia c : sistema.getColonias()) {
             System.out.println(c.getId() + " - " + c.getNome());
         }
-        int idColonia = scanner.nextInt();
-        scanner.nextLine();
-        
+        int idColonia = lerInteiro();
+
         Colonia coloniaEscolhida = null;
         for (Colonia c : sistema.getColonias()) {
             if (c.getId() == idColonia) {
@@ -131,10 +458,10 @@ public class Main {
         String nome = scanner.nextLine();
         System.out.print("Email: ");
         String email = scanner.nextLine();
-        System.out.print("Profissão: "); 
-        String profissao = scanner.nextLine(); 
-        System.out.print("Password: "); 
-        String password = scanner.nextLine(); 
+        System.out.print("Profissão: ");
+        String profissao = scanner.nextLine();
+        System.out.print("Password: ");
+        String password = scanner.nextLine();
 
         String detalhe = "";
         if (tipo.equals("1")) {
@@ -149,7 +476,73 @@ public class Main {
         if (h != null) {
             System.out.println("Habitante criado com sucesso: " + h);
         } else {
-            System.out.println("Erro ao criar habitante (email já existe ou dados inválidos).");
+            System.out.println("Erro ao criar habitante (verifique os campos, o tipo ou se o email já existe).");
+        }
+    }
+
+    private static void removerHabitante() {
+        listarHabitantes();
+        if (sistema.getHabitantes().isEmpty()) {
+            return;
+        }
+        System.out.print("ID do habitante a remover: ");
+        int id = lerInteiro();
+
+        boolean removido = sistema.removerHabitante(id);
+        if (removido) {
+            System.out.println("Habitante removido com sucesso.");
+        } else {
+            System.out.println("Habitante não encontrado ou não foi possível remover.");
+        }
+    }
+
+    private static void criarGestor() {
+        System.out.print("Nome: ");
+        String nome = scanner.nextLine();
+        System.out.print("Email: ");
+        String email = scanner.nextLine();
+        System.out.print("Password: ");
+        String password = scanner.nextLine();
+
+        if (sistema.criarGestor(nome, email, password) != null) {
+            System.out.println("Gestor de colónia criado com sucesso.");
+        } else {
+            System.out.println("Erro ao criar gestor (verifique os campos ou se o email já existe).");
+        }
+    }
+
+    private static void criarAdministrador() {
+        System.out.print("Nome: ");
+        String nome = scanner.nextLine();
+        System.out.print("Email: ");
+        String email = scanner.nextLine();
+        System.out.print("Password: ");
+        String password = scanner.nextLine();
+
+        if (sistema.criarAdministrador(nome, email, password) != null) {
+            System.out.println("Administrador criado com sucesso.");
+        } else {
+            System.out.println("Erro ao criar administrador (verifique os campos ou se o email já existe).");
+        }
+    }
+
+    private static int lerInteiro() {
+        while (true) {
+            String linha = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(linha);
+            } catch (NumberFormatException e) {
+                System.out.print("Introduza um número válido: ");
+            }
+        }
+    }
+
+    private static void guardarDados() {
+        try {
+            SistemaColonias.guardar(sistema, FICHEIRO_DADOS);
+            System.out.println("Dados guardados com sucesso. Até breve!");
+        } catch (IOException e) {
+            System.out.println("Erro ao guardar os dados: " + e.getMessage());
         }
     }
 }

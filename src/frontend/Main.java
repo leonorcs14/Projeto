@@ -33,12 +33,12 @@ public class Main {
             Utilizador utilizadorAtual = ecraLogin();
             if (utilizadorAtual == null) {
                 sairAplicacao = true;
-            } else if (utilizadorAtual instanceof Administrador) {
-                sairAplicacao = menuAdministrador((Administrador) utilizadorAtual);
-            } else if (utilizadorAtual instanceof GestorColonia) {
-                sairAplicacao = menuGestor((GestorColonia) utilizadorAtual);
-            } else if (utilizadorAtual instanceof Habitante) {
-                sairAplicacao = menuHabitante((Habitante) utilizadorAtual);
+            } else if (utilizadorAtual instanceof Administrador admin) {
+                sairAplicacao = menuAdministrador(admin);
+            } else if (utilizadorAtual instanceof GestorColonia gestor) {
+                sairAplicacao = menuGestor(gestor);
+            } else if (utilizadorAtual instanceof Habitante habitante) {
+                sairAplicacao = menuHabitante(habitante);
             }
         }
 

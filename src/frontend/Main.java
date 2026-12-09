@@ -92,9 +92,13 @@ public class Main {
             System.out.println("5. Listar Habitantes");
             System.out.println("6. Criar Habitante");
             System.out.println("7. Remover Habitante");
-            System.out.println("8. Criar Gestor de Colónia");
-            System.out.println("9. Criar Administrador");
-            System.out.println("10. Terminar sessão (Logout)");
+            System.out.println("8. Listar Gestores de Colónia");
+            System.out.println("9. Criar Gestor de Colónia");
+            System.out.println("10. Remover Gestor de Colónia");
+            System.out.println("11. Listar Administradores");
+            System.out.println("12. Criar Administrador");
+            System.out.println("13. Remover Administrador");
+            System.out.println("14. Terminar sessão (Logout)");
             System.out.println("0. Guardar e Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -123,12 +127,24 @@ public class Main {
                     removerHabitante();
                     break;
                 case 8:
-                    criarGestor();
+                    listarGestores();
                     break;
                 case 9:
-                    criarAdministrador();
+                    criarGestor();
                     break;
                 case 10:
+                    removerGestor();
+                    break;
+                case 11:
+                    listarAdministradores();
+                    break;
+                case 12:
+                    criarAdministrador();
+                    break;
+                case 13:
+                    removerAdministrador(admin);
+                    break;
+                case 14:
                     System.out.println("Sessão terminada.");
                     return false;
                 case 0:
@@ -137,6 +153,69 @@ public class Main {
                     System.out.println("Opção inválida!");
             }
         } while (true);
+    }
+
+    private static void removerGestor(){
+        listarGestores();
+        if(sistema.getGestores().isEmpty()){
+            return;
+        }
+        System.out.print("ID do gestor a remover: ");
+        int id = lerInteiro();
+
+        if(sistema.removerGestor(id)){
+            System.out.println("Gestor removido com sucesso.");
+        } else {
+            System.out.println("Gestor não encontrado ou não foi possível remover.");
+        }
+    }
+
+    private static void removerAdministrador(Administrador admin) {
+        listarAdministradores();
+        if (sistema.getAdministradores().isEmpty()) {
+            return;
+        }
+
+        System.out.println("ID do administrador a remover: ");
+        int id = lerInteiro();
+
+        if (id == admin.getId()) {
+            System.out.println("Não pode remover o administrador enquanto tiver a sessão iniciada.");
+            return;
+        }
+
+        if (sistema.removerAdministrador(id)) {
+            System.out.println("Administrador removido com sucesso.");
+        } else {
+            System.out.println("Administrador não encontrado ou não foi possível remover.");
+        }
+    }
+
+    private static void listarAdministradores() {
+        System.out.println("\n--- Administradores Registados ---");
+        if (sistema.getAdministradores().isEmpty()) {
+            System.out.println("Não há administradores registados.");
+        } else {
+            for (Administrador a : sistema.getAdministradores()) {
+                System.out.println("ID: " + a.getId()
+                        + " | Nome: " + a.getNomeCompleto()
+                        + " | Email: " + a.getEmail());
+            }
+        }
+    }
+
+    private static void listarGestores() {
+        System.out.println("\n--- Gestores de Colónia Registados ---");
+        if (sistema.getGestores().isEmpty()) {
+            System.out.println("Não há gestores registados.");
+        } else {
+            for (GestorColonia g : sistema.getGestores()){
+                System.out.println("ID: " + g.getId()
+                        + " | Nome: " + g.getNomeCompleto()
+                        + " | Email: " + g.getEmail()
+                        + " | Missões supervisionadas: " + g.getMissoesSupervisionadas());
+            }
+        }
     }
 
     private static boolean menuGestor(GestorColonia gestor) {

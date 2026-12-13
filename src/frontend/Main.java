@@ -12,6 +12,7 @@ import backend.NaoEncontradoException;
 import backend.SistemaColonias;
 import backend.Utilizador;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -87,18 +88,20 @@ public class Main {
             System.out.println("\n=== MENU ADMINISTRADOR (" + admin.getNomeCompleto() + ") ===");
             System.out.println("1. Listar Colónias");
             System.out.println("2. Criar Colónia");
-            System.out.println("3. Remover Colónia");
-            System.out.println("4. Ver Estatísticas por Colónia");
-            System.out.println("5. Listar Habitantes");
-            System.out.println("6. Criar Habitante");
-            System.out.println("7. Remover Habitante");
-            System.out.println("8. Listar Gestores de Colónia");
-            System.out.println("9. Criar Gestor de Colónia");
-            System.out.println("10. Remover Gestor de Colónia");
-            System.out.println("11. Listar Administradores");
-            System.out.println("12. Criar Administrador");
-            System.out.println("13. Remover Administrador");
-            System.out.println("14. Terminar sessão (Logout)");
+            System.out.println("3. Editar Colónia");
+            System.out.println("4. Remover Colónia");
+            System.out.println("5. Ver Estatísticas por Colónia");
+            System.out.println("6. Listar Missões");
+            System.out.println("7. Listar Habitantes");
+            System.out.println("8. Criar Habitante");
+            System.out.println("9. Remover Habitante");
+            System.out.println("10. Listar Gestores de Colónia");
+            System.out.println("11. Criar Gestor de Colónia");
+            System.out.println("12. Remover Gestor de Colónia");
+            System.out.println("13. Listar Administradores");
+            System.out.println("14. Criar Administrador");
+            System.out.println("15. Remover Administrador");
+            System.out.println("16. Terminar sessão (Logout)");
             System.out.println("0. Guardar e Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -112,39 +115,45 @@ public class Main {
                     criarColonia();
                     break;
                 case 3:
-                    removerColonia();
+                    editarColonia();
                     break;
                 case 4:
-                    verEstatisticasColonia();
+                    removerColonia();
                     break;
                 case 5:
-                    listarHabitantes();
+                    verEstatisticasColonia();
                     break;
                 case 6:
-                    criarHabitante();
+                    listarMissoes(sistema.getMissoes());
                     break;
                 case 7:
-                    removerHabitante();
+                    listarHabitantes();
                     break;
                 case 8:
-                    listarGestores();
+                    criarHabitante();
                     break;
                 case 9:
-                    criarGestor();
+                    removerHabitante();
                     break;
                 case 10:
-                    removerGestor();
+                    listarGestores();
                     break;
                 case 11:
-                    listarAdministradores();
+                    criarGestor();
                     break;
                 case 12:
-                    criarAdministrador();
+                    removerGestor();
                     break;
                 case 13:
-                    removerAdministrador(admin);
+                    listarAdministradores();
                     break;
                 case 14:
+                    criarAdministrador();
+                    break;
+                case 15:
+                    removerAdministrador(admin);
+                    break;
+                case 16:
                     System.out.println("Sessão terminada.");
                     return false;
                 case 0:
@@ -153,6 +162,26 @@ public class Main {
                     System.out.println("Opção inválida!");
             }
         } while (true);
+    }
+
+    private static void editarColonia() {
+        listarColonias();
+        if (sistema.getColonias().isEmpty()) {
+            return;
+        }
+        System.out.print("ID da colónia a editar: ");
+        int id = lerInteiro();
+        System.out.print("Novo nome (Enter para manter): ");
+        String nome = scanner.nextLine();
+        System.out.print("Novo planeta (Enter para manter): ");
+        String planeta = scanner.nextLine();
+
+        try {
+            Colonia c = sistema.editarColonia(id, nome, planeta);
+            System.out.println("Colónia atualizada: " + c);
+        } catch (NaoEncontradoException | DadosInvalidosException | DuplicadoException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
     }
 
     private static void removerGestor(){
@@ -176,7 +205,7 @@ public class Main {
             return;
         }
 
-        System.out.println("ID do administrador a remover: ");
+        System.out.print("ID do administrador a remover: ");
         int id = lerInteiro();
 
         if (id == admin.getId()) {
@@ -228,7 +257,9 @@ public class Main {
             System.out.println("4. Remover Participante de Missão");
             System.out.println("5. Alterar Estado de Missão");
             System.out.println("6. Remover Missão");
-            System.out.println("7. Terminar sessão (Logout)");
+            System.out.println("7. Registar Descoberta");
+            System.out.println("8. Listar Descobertas");
+            System.out.println("9. Terminar sessão (Logout)");
             System.out.println("0. Guardar e Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -239,21 +270,27 @@ public class Main {
                     criarMissao(gestor);
                     break;
                 case 2:
-                    listarMissoes();
+                    listarMissoes(sistema.getMissoesDoGestor(gestor));
                     break;
                 case 3:
-                    gerirParticipanteMissao(true);
+                    gerirParticipanteMissao(gestor, true);
                     break;
                 case 4:
-                    gerirParticipanteMissao(false);
+                    gerirParticipanteMissao(gestor, false);
                     break;
                 case 5:
-                    alterarEstadoMissao();
+                    alterarEstadoMissao(gestor);
                     break;
                 case 6:
-                    removerMissao();
+                    removerMissao(gestor);
                     break;
                 case 7:
+                    registarDescoberta(gestor);
+                    break;
+                case 8:
+                    listarDescobertas();
+                    break;
+                case 9:
                     System.out.println("Sessão terminada.");
                     return false;
                 case 0:
@@ -278,76 +315,125 @@ public class Main {
         }
     }
 
-    private static void listarMissoes() {
-        System.out.println("\n--- Missões Registadas ---");
-        if (sistema.getMissoes().isEmpty()) {
-            System.out.println("Não há missões registadas.");
+    private static void listarMissoes(List<Missao> lista) {
+        System.out.println("\n--- Missões ---");
+        if (lista.isEmpty()) {
+            System.out.println("Não há missões.");
         } else {
-            for (Missao m : sistema.getMissoes()) {
+            for (Missao m : lista) {
                 System.out.println(m);
             }
         }
     }
 
-    private static void gerirParticipanteMissao(boolean adicionar) {
-        listarMissoes();
-        if (sistema.getMissoes().isEmpty() || sistema.getHabitantes().isEmpty()) {
-            System.out.println("Certifique-se de que existem missões e habitantes registados.");
+    // mostra as missões permitidas e devolve a escolhida, ou null
+    private static Missao escolherMissao(List<Missao> permitidas) {
+        listarMissoes(permitidas);
+        if (permitidas.isEmpty()) {
+            return null;
+        }
+        System.out.print("ID da missão: ");
+        int id = lerInteiro();
+        Missao m = sistema.getMissao(id);
+        if (m == null || !permitidas.contains(m)) {
+            System.out.println("Missão inválida ou sem permissão.");
+            return null;
+        }
+        return m;
+    } 
+
+    private static void gerirParticipanteMissao(GestorColonia gestor, boolean adicionar) {
+        Missao missao = escolherMissao(sistema.getMissoesDoGestor(gestor));
+        if (missao == null) {
             return;
         }
-
-        System.out.print("ID da missão: ");
-        int missaoId = lerInteiro();
-
+        if (sistema.getHabitantes().isEmpty()) {
+            System.out.println("Não há habitantes registados.");
+            return;
+        }
         listarHabitantes();
         System.out.print("ID do habitante: ");
         int habitanteId = lerInteiro();
 
         boolean ok;
         if (adicionar) {
-            ok = sistema.adicionarParticipante(missaoId, habitanteId);
+            ok = sistema.adicionarParticipante(missao.getId(), habitanteId);
         } else {
-            ok = sistema.removerParticipante(missaoId, habitanteId);
+            ok = sistema.removerParticipante(missao.getId(), habitanteId);
         }
-
         if (ok) {
             System.out.println(adicionar ? "Participante adicionado." : "Participante removido.");
         } else {
-            System.out.println("Operação não concluída (verifique os IDs ou se já participa).");
+            System.out.println("Operação não concluída (verifique o ID ou se já participa).");
         }
     }
 
-    private static void alterarEstadoMissao() {
-        listarMissoes();
-        if (sistema.getMissoes().isEmpty()) {
+    private static void alterarEstadoMissao(GestorColonia gestor) {
+        Missao missao = escolherMissao(sistema.getMissoesDoGestor(gestor));
+        if (missao == null) {
             return;
         }
-
-        System.out.print("ID da missão: ");
-        int missaoId = lerInteiro();
-        System.out.println("Novo estado (" + Missao.PLANEADA + ", " + Missao.EM_CURSO + ", " + Missao.CONCLUIDA + "):");
+        System.out.println("Novo estado (" + Missao.PLANEADA + ", " + Missao.EM_CURSO
+                + ", " + Missao.CONCLUIDA + "):");
         String novoEstado = scanner.nextLine();
 
-        if (sistema.alterarEstado(missaoId, novoEstado)) {
+        if (sistema.alterarEstado(missao.getId(), novoEstado)) {
             System.out.println("Estado atualizado com sucesso.");
         } else {
-            System.out.println("Não foi possível alterar o estado (ID inválido ou estado incorreto).");
+            System.out.println("Estado inválido.");
         }
     }
 
-    private static void removerMissao() {
-        listarMissoes();
-        if (sistema.getMissoes().isEmpty()) {
+    private static void removerMissao(GestorColonia gestor) {
+        Missao missao = escolherMissao(sistema.getMissoesDoGestor(gestor));
+        if (missao == null) {
             return;
         }
-
-        System.out.print("ID da missão a remover: ");
-        int missaoId = lerInteiro();
-
-        if (sistema.removerMissao(missaoId)) {
+        if (sistema.removerMissao(missao.getId())) {
             System.out.println("Missão removida com sucesso.");
         } else {
-            System.out.println("Missão não encontrada.");
+            System.out.println("Não foi possível remover a missão.");
+        }
+    }
+
+    private static void registarDescoberta(GestorColonia gestor) {
+        Missao missao = escolherMissao(sistema.getMissoesDoGestor(gestor));
+        if (missao == null) {
+            return;
+        }
+        if (missao.getEquipa().isEmpty()) {
+            System.out.println("A missão ainda não tem participantes.");
+            return;
+        }
+        System.out.println("Equipa da missão:");
+        for (Habitante h : missao.getEquipa()) {
+            System.out.println(h.getId() + " - " + h.getNomeCompleto());
+        }
+        System.out.print("ID do habitante responsável: ");
+        int habitanteId = lerInteiro();
+        System.out.print("Tipo de descoberta: ");
+        String tipo = scanner.nextLine();
+        System.out.print("Data: ");
+        String data = scanner.nextLine();
+        System.out.print("Descrição: ");
+        String descricao = scanner.nextLine();
+
+        Descoberta d = sistema.registarDescoberta(missao.getId(), habitanteId, tipo, data, descricao);
+        if (d != null) {
+            System.out.println("Descoberta registada com sucesso: " + d);
+        } else {
+            System.out.println("Não foi possível registar (o habitante tem de estar na equipa e os campos preenchidos).");
+        }
+    }
+
+    private static void listarDescobertas() {
+        System.out.println("\n--- Descobertas Registadas ---");
+        if (sistema.getDescobertas().isEmpty()) {
+            System.out.println("Não há descobertas registadas.");
+        } else {
+            for (Descoberta d : sistema.getDescobertas()) {
+                System.out.println(d);
+            }
         }
     }
 
@@ -355,10 +441,10 @@ public class Main {
         int opcao;
         do {
             System.out.println("\n=== MENU HABITANTE (" + habitante.getNomeCompleto() + ") ===");
-            System.out.println("1. Listar Missões");
-            System.out.println("2. Ver Minhas Contagens (Missões e Descobertas)");
-            System.out.println("3. Registar Descoberta");
-            System.out.println("4. Listar Descobertas");
+            System.out.println("1. Ver os meus dados");
+            System.out.println("2. Editar os meus dados");
+            System.out.println("3. Ver as minhas missões");
+            System.out.println("4. Ver as minhas estatísticas");
             System.out.println("5. Terminar sessão (Logout)");
             System.out.println("0. Guardar e Sair");
             System.out.print("Escolha uma opção: ");
@@ -367,17 +453,17 @@ public class Main {
 
             switch (opcao) {
                 case 1:
-                    listarMissoes();
+                    System.out.println(habitante);
                     break;
                 case 2:
-                    System.out.println("Missões em que participa: " + sistema.contarMissoes(habitante));
-                    System.out.println("Descobertas registadas: " + sistema.contarDescobertas(habitante));
+                    editarDadosHabitante(habitante);
                     break;
                 case 3:
-                    registarDescoberta(habitante);
+                    listarMissoes(sistema.getMissoesDoHabitante(habitante));
                     break;
                 case 4:
-                    listarDescobertas();
+                    System.out.println("Missões em que participa: " + sistema.contarMissoes(habitante));
+                    System.out.println("Descobertas registadas: " + sistema.contarDescobertas(habitante));
                     break;
                 case 5:
                     System.out.println("Sessão terminada.");
@@ -390,37 +476,22 @@ public class Main {
         } while (true);
     }
 
-    private static void registarDescoberta(Habitante habitante) {
-        listarMissoes();
-        if (sistema.getMissoes().isEmpty()) {
-            return;
-        }
+    private static void editarDadosHabitante(Habitante habitante) {
+        System.out.println("Deixe em branco para manter o valor atual.");
+        System.out.print("Nome [" + habitante.getNomeCompleto() + "]: ");
+        String nome = scanner.nextLine();
+        System.out.print("Email [" + habitante.getEmail() + "]: ");
+        String email = scanner.nextLine();
+        System.out.print("Profissão [" + habitante.getProfissao() + "]: ");
+        String profissao = scanner.nextLine();
+        System.out.print("Nova password: ");
+        String password = scanner.nextLine();
 
-        System.out.print("ID da missão em que participa: ");
-        int missaoId = lerInteiro();
-        System.out.print("Tipo de descoberta: ");
-        String tipo = scanner.nextLine();
-        System.out.print("Data: ");
-        String data = scanner.nextLine();
-        System.out.print("Descrição: ");
-        String descricao = scanner.nextLine();
-
-        Descoberta d = sistema.registarDescoberta(missaoId, habitante.getId(), tipo, data, descricao);
-        if (d != null) {
-            System.out.println("Descoberta registada com sucesso: " + d);
-        } else {
-            System.out.println("Não foi possível registar (verifique se participa na missão e se todos os campos estão preenchidos).");
-        }
-    }
-
-    private static void listarDescobertas() {
-        System.out.println("\n--- Descobertas Registadas ---");
-        if (sistema.getDescobertas().isEmpty()) {
-            System.out.println("Não há descobertas registadas.");
-        } else {
-            for (Descoberta d : sistema.getDescobertas()) {
-                System.out.println(d);
-            }
+        try {
+            sistema.editarDadosHabitante(habitante, nome, email, profissao, password);
+            System.out.println("Dados atualizados: " + habitante);
+        } catch (DadosInvalidosException | DuplicadoException e) {
+            System.out.println("Erro: " + e.getMessage());
         }
     }
 

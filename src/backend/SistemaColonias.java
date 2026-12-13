@@ -473,7 +473,7 @@ public class SistemaColonias implements Serializable {
             data.trim(), descricao.trim());
         descobertas.add(descoberta);
         return descoberta;
-}
+    }
 
     public boolean removerDescoberta(int descobertaId) {
         Iterator<Descoberta> it = descobertas.iterator();
@@ -489,6 +489,82 @@ public class SistemaColonias implements Serializable {
     public List<Descoberta> getDescobertas() {
         return new ArrayList<>(descobertas);
     }
+
+
+//-----------------------------------//
+    // ---------- Filtros por perfil ----------
+
+public List<Missao> getMissoesDoGestor(GestorColonia gestor) { //para garantir que o gestor só mexe nas suas missões, e não nas dos outros gestores.
+    List<Missao> resultado = new ArrayList<>();
+    for (Missao m : missoes) {
+        if (m.getGestor().equals(gestor)) {
+            resultado.add(m);
+        }
+    }
+    return resultado;
+}
+
+public List<Missao> getMissoesDoHabitante(Habitante habitante) {
+    List<Missao> resultado = new ArrayList<>();
+    for (Missao m : missoes) {
+        if (m.temParticipante(habitante)) {
+            resultado.add(m);
+        }
+    }
+    return resultado;
+}
+
+// ---------- Edições ----------
+
+// campos vazios = manter o valor atual
+public Colonia editarColonia(int id, String novoNome, String novoPlaneta) throws NaoEncontradoException, DadosInvalidosException, DuplicadoException {
+    Colonia c = getColonia(id);
+    String nome = (novoNome == null) ? "" : novoNome.trim();
+    String planeta = (novoPlaneta == null) ? "" : novoPlaneta.trim();
+
+    if (nome.isEmpty() && planeta.isEmpty()) {
+        throw new DadosInvalidosException("Indique pelo menos um campo a alterar.");
+    }
+    if (!nome.isEmpty()) {
+        for (Colonia outra : colonias) {
+            if (outra.getId() != c.getId() && outra.getNome().equalsIgnoreCase(nome)) {
+                throw new DuplicadoException("Já existe uma colónia com o nome: " + nome);
+            }
+        }
+        c.setNome(nome);
+    }
+    if (!planeta.isEmpty()) {
+        c.setPlaneta(planeta);
+    }
+    return c;
+}
+
+// campos vazios = manter o valor atual; só altera depois de validar tudo
+public void editarDadosHabitante(Habitante h, String nome, String email,
+                                 String profissao, String password)
+            throws DadosInvalidosException, DuplicadoException {
+        if (h == null || !habitantes.contains(h)) {
+            throw new DadosInvalidosException("Habitante inválido.");
+        }
+        String emailNovo = normalizarEmail(email); // devolve "" se vazio
+        if (!emailNovo.isEmpty() && !emailNovo.equalsIgnoreCase(h.getEmail())
+                && emailExiste(emailNovo)) {
+            throw new DuplicadoException("O email " + emailNovo + " já está registado.");
+        }
+        if (nome != null && !nome.trim().isEmpty()) {
+            h.setNomeCompleto(nome.trim());
+        }
+        if (!emailNovo.isEmpty()) {
+            h.setEmail(emailNovo);
+        }
+        if (profissao != null && !profissao.trim().isEmpty()) {
+            h.setProfissao(profissao.trim());
+        }
+        if (password != null && !password.trim().isEmpty()) {
+            h.setPassword(password);
+        }
+    }
+
 
     // =========================================================================
     // CONTAGENS E ESTATÍSTICAS

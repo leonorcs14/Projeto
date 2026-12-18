@@ -26,7 +26,7 @@ public class Main {
         if (sistema == null) {
             sistema = new SistemaColonias();
         }
-
+        
         garantirAdministradorInicial();
 
         boolean sairAplicacao = false;

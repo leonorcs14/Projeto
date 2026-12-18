@@ -1,7 +1,7 @@
 package backend;
 import java.io.Serializable;
 
-public abstract class Utilizador implements Serializable{
+public abstract class Utilizador implements Serializable, Identificavel {
     private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
 
@@ -22,6 +22,7 @@ public abstract class Utilizador implements Serializable{
         contadorId=valor;
     }
 
+    @Override
     public int getId() { 
         return id; 
     }

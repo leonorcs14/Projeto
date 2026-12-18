@@ -19,6 +19,6 @@ public class Engenheiro extends Habitante{
     @Override
     public String toString() {
         return "Engenheiro ( " + super.toString() + ", " +
-                "especialidadeTecnica = '" + especialidadeTecnica + ")";
+        "especialidadeTecnica = '" + especialidadeTecnica + "' )";
     }
 }

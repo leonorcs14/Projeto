@@ -1,6 +1,7 @@
 package backend;
 
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -12,6 +13,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+
 public class SistemaColonias implements Serializable {
     private static final long serialVersionUID = 1L;
    
@@ -21,7 +23,6 @@ public class SistemaColonias implements Serializable {
     private final List<Administrador> administradores;
     private final List<Missao> missoes;
     private final List<Descoberta> descobertas;
-
     public SistemaColonias() {
         this.colonias = new ArrayList<>();
         this.habitantes = new ArrayList<>();
@@ -35,24 +36,41 @@ public class SistemaColonias implements Serializable {
         if (sistema == null || ficheiro == null) { 
             throw new IOException("Sistema ou ficheiro inválido.");
         }
-
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(ficheiro))) {
+        ObjectOutputStream oos = null;
+        try{
+            oos=new ObjectOutputStream(new FileOutputStream(ficheiro)); //criar stream para escrever o objeto no ficheiro
             oos.writeObject(sistema);
+        }finally{ //garantia de que a stream será fechada mesmo que haja uma exceção
+            if(oos!=null){
+                oos.close();//fechar sempre a stream para não haver leaks de memória
+            }
         }
     }
 
-    public static SistemaColonias carregar(String ficheiro) {
+    public static SistemaColonias carregar(String ficheiro){
         if (ficheiro == null || ficheiro.trim().isEmpty()) {
             return new SistemaColonias();
         }
-
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(ficheiro))) {
+        
+        ObjectInputStream ois = null;
+        try {
+            ois = new ObjectInputStream(new FileInputStream(ficheiro));
             SistemaColonias sistema = (SistemaColonias) ois.readObject();
             sistema.atualizarContadorId();
             return sistema;
+        } catch (FileNotFoundException e) {
+            return new SistemaColonias(); // primeira execução: ainda não há ficheiro
         } catch (IOException | ClassNotFoundException e) {
             System.out.println("Erro ao carregar os dados: " + e.getMessage());
             return new SistemaColonias();
+        } finally {
+            if (ois != null) {
+                try {
+                    ois.close(); // fechar sempre a stream
+                } catch (IOException e) {
+                    System.out.println("Erro ao fechar o ficheiro: " + e.getMessage());
+                }
+            }
         }
     }
 
@@ -80,7 +98,6 @@ public class SistemaColonias implements Serializable {
         }
     
         Colonia.setContadorId(maxColonia + 1);
-
     
         int maxMissao = 0;
     
@@ -89,7 +106,6 @@ public class SistemaColonias implements Serializable {
         }
     
         Missao.setContadorId(maxMissao + 1);
-
     
         int maxDescoberta = 0;
     
@@ -98,7 +114,7 @@ public class SistemaColonias implements Serializable {
         }
     
         Descoberta.setContadorId(maxDescoberta + 1);
-        }
+    }
 
     private String normalizarEmail(String email) {
         if (email == null || email.trim().isEmpty()) {
@@ -113,7 +129,6 @@ public class SistemaColonias implements Serializable {
         }
     
         String alvo = email.trim().toLowerCase();
-
         for (Habitante h : habitantes) {
             if (h.getEmail() != null && alvo.equals(h.getEmail().trim().toLowerCase())) {
                 return true;
@@ -125,7 +140,6 @@ public class SistemaColonias implements Serializable {
                 return true;
             }
         }
-
     
         for (Administrador a : administradores) {
             if (a.getEmail() != null && alvo.equals(a.getEmail().trim().toLowerCase())) {
@@ -136,13 +150,11 @@ public class SistemaColonias implements Serializable {
     }
 
     //tirei a função validarEmailUnico porque não a usávamos.
-
     public Utilizador autenticar(String email, String password) {
         if (email == null || email.trim().isEmpty() || password == null) {
             return null;
         }
         String alvo = email.trim().toLowerCase();
-
         for (Administrador a : administradores) {
             if (a.getEmail() != null && alvo.equals(a.getEmail().trim().toLowerCase())
                     && password.equals(a.getPassword())) {
@@ -164,10 +176,10 @@ public class SistemaColonias implements Serializable {
         return null;
     }
 
+
     // =========================================================================
     // COLÓNIAS
     // =========================================================================
-
     public Colonia criarColonia(String nome, String planeta) throws DuplicadoException, DadosInvalidosException {
         if (nome == null || nome.trim().isEmpty() || planeta == null || planeta.trim().isEmpty()) { 
             throw new DadosInvalidosException("Nome da colónia e planeta são obrigatórios.");
@@ -190,12 +202,21 @@ public class SistemaColonias implements Serializable {
     }
 
     public Colonia getColonia(int id) throws NaoEncontradoException {
-        for (Colonia c : colonias) {
-            if (c.getId() == id) {
-                return c;
+        Colonia c = (Colonia) procurarPorId(colonias, id);
+        if (c == null) {
+            throw new NaoEncontradoException("Colónia não encontrada com o ID: " + id);
+        }
+        return c;
+    }
+
+    // Procura, numa lista de entidades identificáveis, a que tem o ID indicado (ou null)
+    private Identificavel procurarPorId(List<? extends Identificavel> lista, int id) {
+        for (Identificavel item : lista) {
+            if (item.getId() == id) {
+                return item;
             }
         }
-        throw new NaoEncontradoException("Colónia não encontrada com o ID: " + id);
+        return null;
     }
 
     public List<Colonia> getColonias() {
@@ -219,11 +240,9 @@ public class SistemaColonias implements Serializable {
         }
     }
     
-
     // =========================================================================
     // HABITANTES, GESTORES E ADMINISTRADORES
     // =========================================================================
-
     public Habitante criarHabitante(String tipo, String nome, String email, String profissao,
                                       Colonia colonia, String detalhe, String password) {
         
@@ -233,7 +252,6 @@ public class SistemaColonias implements Serializable {
             || colonia == null || password == null || password.trim().isEmpty()) { 
         return null;
         }
-
         try {  //exception ao ver se a colónia existe, se não existir, devolve null.
             getColonia(colonia.getId()); 
         } catch (NaoEncontradoException e) { 
@@ -242,12 +260,10 @@ public class SistemaColonias implements Serializable {
         if (emailExiste(email)) { 
             return null; 
         }
-
         String emailLimpo = normalizarEmail(email);
         String nomeLimpo = nome.trim();
         String profissaoLimpa = profissao.trim();
         String tipoLimpo = tipo == null ? "" : tipo.trim().toLowerCase();
-
         Habitante novo;
         String detalheLimpo = detalhe == null ? "" : detalhe.trim(); 
         if ("1".equals(tipoLimpo) || "cientista".equals(tipoLimpo)) { 
@@ -259,7 +275,6 @@ public class SistemaColonias implements Serializable {
         } else {
             return null; 
         } 
-
         habitantes.add(novo);
         colonia.adicionarHabitante(novo);
         return novo;
@@ -270,8 +285,8 @@ public class SistemaColonias implements Serializable {
             || email == null || email.trim().isEmpty() 
             || password == null || password.trim().isEmpty()
             || emailExiste(email)) {
-        return null;
-    }
+            return null;
+        }
         GestorColonia gestor = new GestorColonia(nome.trim(), normalizarEmail(email), password);
         gestores.add(gestor);
         return gestor;
@@ -282,38 +297,23 @@ public class SistemaColonias implements Serializable {
             || email == null || email.trim().isEmpty() 
             || password == null || password.trim().isEmpty()
             || emailExiste(email)) {
-        return null;
-    }
+            return null;
+        }
         Administrador admin = new Administrador(nome.trim(), normalizarEmail(email), password);
         administradores.add(admin);
         return admin;
     }
 
     public Habitante getHabitante(int id) {
-        for (Habitante h : habitantes) {
-            if (h.getId() == id) {
-                return h;
-            }
-        }
-        return null;
+        return (Habitante) procurarPorId(habitantes, id);
     }
 
     public GestorColonia getGestor(int id) {
-        for (GestorColonia g : gestores) {
-            if (g.getId() == id) {
-                return g;
-            }
-        }
-        return null;
+        return (GestorColonia) procurarPorId(gestores, id);
     }
 
     public Administrador getAdministrador(int id) {
-        for (Administrador a : administradores) {
-            if (a.getId() == id) {
-                return a;
-            }
-        }
-        return null;
+        return (Administrador) procurarPorId(administradores, id);
     }
 
     public boolean removerHabitante(int id) {
@@ -334,7 +334,10 @@ public class SistemaColonias implements Serializable {
         if (alvo.getColonia() != null) {
             alvo.getColonia().removerHabitante(alvo);
         }
-        return habitantes.remove(alvo);
+
+        boolean removido = habitantes.remove(alvo);
+        atualizarMissoesConcluidas();
+        return removido;
     }
 
     public boolean removerGestor(int id) {
@@ -346,14 +349,8 @@ public class SistemaColonias implements Serializable {
     }
 
     public boolean removerAdministrador(int id) {
-        Iterator<Administrador> it = administradores.iterator(); 
-        while (it.hasNext()) { 
-            if (it.next().getId() == id) {
-                it.remove(); 
-                return true; 
-            } 
-        }   
-        return false; 
+        Administrador alvo = getAdministrador(id);
+        return alvo != null && administradores.remove(alvo);
     }
 
     public List<Habitante> getHabitantes() {
@@ -368,10 +365,10 @@ public class SistemaColonias implements Serializable {
         return new ArrayList<>(administradores);
     }
 
+
     // =========================================================================
     // MISSÕES
     // =========================================================================
-
     public Missao criarMissao(String designacao, String objetivo, GestorColonia gestor) {
         if (designacao == null || designacao.trim().isEmpty() || objetivo == null || objetivo.trim().isEmpty()
                 || gestor == null || !gestores.contains(gestor)) {
@@ -384,18 +381,13 @@ public class SistemaColonias implements Serializable {
     }
 
     public Missao getMissao(int id) {
-        for (Missao m : missoes) {
-            if (m.getId() == id) {
-                return m;
-            }
-        }
-        return null;
+        return (Missao) procurarPorId(missoes, id);
     }
 
     public boolean adicionarParticipante(int missaoId, int habitanteId) {
         Missao missao = getMissao(missaoId);
         Habitante habitante = getHabitante(habitanteId);
-        if (missao == null || habitante == null) {
+        if (missao == null || habitante == null || Missao.CONCLUIDA.equals(missao.getEstado())) {
             return false;
         }
         return missao.adicionarParticipante(habitante);
@@ -404,7 +396,7 @@ public class SistemaColonias implements Serializable {
     public boolean removerParticipante(int missaoId, int habitanteId) {
         Missao missao = getMissao(missaoId);
         Habitante habitante = getHabitante(habitanteId);
-        if (missao == null || habitante == null) {
+        if (missao == null || habitante == null || Missao.CONCLUIDA.equals(missao.getEstado())) {
             return false;
         }
         return missao.removerParticipante(habitante);
@@ -416,19 +408,12 @@ public class SistemaColonias implements Serializable {
             return false;
         }
         String estadoLimpo = novoEstado.trim().toLowerCase();
-        boolean eraConcluida = Missao.CONCLUIDA.equals(missao.getEstado());
-        boolean alterou = missao.setEstado(estadoLimpo);
-
-        if (alterou && !eraConcluida && Missao.CONCLUIDA.equals(estadoLimpo)) {
-            List<Colonia> contadas = new ArrayList<>();
-            for (Habitante h : missao.getEquipa()) {
-                Colonia c = h.getColonia();
-                if (c != null && !contadas.contains(c)) {
-                    contadas.add(c);
-                    c.incrementarMissoesConcluidas();
-                }
-            }
+        
+        if (Missao.CONCLUIDA.equals(missao.getEstado()) && !Missao.CONCLUIDA.equals(estadoLimpo)) {
+            return false;
         }
+        boolean alterou = missao.setEstado(estadoLimpo);
+        atualizarMissoesConcluidas();
         return alterou;
     }
 
@@ -447,28 +432,53 @@ public class SistemaColonias implements Serializable {
                 it.remove(); 
             } 
         } 
-        return missoes.remove(missao);
+        
+        boolean removida = missoes.remove(missao);
+        atualizarMissoesConcluidas();
+        return removida;
     }
-
     public List<Missao> getMissoes() {
         return new ArrayList<>(missoes);
     }
 
+    public int contarMissoesRealizadas(Habitante h) {
+        if (h == null) {
+            return 0;
+        }
+        int total = 0;
+        for (Missao m : missoes) {
+            if (m.temParticipante(h) && Missao.CONCLUIDA.equals(m.getEstado())) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+
+     // Indica se algum participante da missão pertence à colónia
+    private boolean missaoEnvolveColonia(Missao missao, Colonia colonia) {
+        for (Habitante h : missao.getEquipa()) {
+            if (colonia.equals(h.getColonia())) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
     // =========================================================================
     // DESCOBERTAS
     // =========================================================================
-
     public Descoberta registarDescoberta(int missaoId, int habitanteId, String tipoDescoberta,
                                      String data, String descricao) {
         Missao missao = getMissao(missaoId);
         Habitante habitante = getHabitante(habitanteId);
         if (missao == null || habitante == null || !missao.temParticipante(habitante)
+            || Missao.PLANEADA.equals(missao.getEstado())
             || tipoDescoberta == null || tipoDescoberta.trim().isEmpty()
             || data == null || data.trim().isEmpty()
             || descricao == null || descricao.trim().isEmpty()) {
         return null;
         }
-
         Descoberta descoberta = new Descoberta(missao, habitante, tipoDescoberta.trim(),
             data.trim(), descricao.trim());
         descobertas.add(descoberta);
@@ -476,71 +486,62 @@ public class SistemaColonias implements Serializable {
     }
 
     public boolean removerDescoberta(int descobertaId) {
-        Iterator<Descoberta> it = descobertas.iterator();
-        while (it.hasNext()) { 
-            if (it.next().getId() == descobertaId) { 
-                it.remove(); 
-                return true; 
-            } 
-        }
-        return false;
+        Descoberta alvo = (Descoberta) procurarPorId(descobertas, descobertaId);
+        return alvo != null && descobertas.remove(alvo);
     }
 
     public List<Descoberta> getDescobertas() {
         return new ArrayList<>(descobertas);
     }
 
-
-//-----------------------------------//
-    // ---------- Filtros por perfil ----------
-
-public List<Missao> getMissoesDoGestor(GestorColonia gestor) { //para garantir que o gestor só mexe nas suas missões, e não nas dos outros gestores.
-    List<Missao> resultado = new ArrayList<>();
-    for (Missao m : missoes) {
-        if (m.getGestor().equals(gestor)) {
-            resultado.add(m);
-        }
-    }
-    return resultado;
-}
-
-public List<Missao> getMissoesDoHabitante(Habitante habitante) {
-    List<Missao> resultado = new ArrayList<>();
-    for (Missao m : missoes) {
-        if (m.temParticipante(habitante)) {
-            resultado.add(m);
-        }
-    }
-    return resultado;
-}
-
-// ---------- Edições ----------
-
-// campos vazios = manter o valor atual
-public Colonia editarColonia(int id, String novoNome, String novoPlaneta) throws NaoEncontradoException, DadosInvalidosException, DuplicadoException {
-    Colonia c = getColonia(id);
-    String nome = (novoNome == null) ? "" : novoNome.trim();
-    String planeta = (novoPlaneta == null) ? "" : novoPlaneta.trim();
-
-    if (nome.isEmpty() && planeta.isEmpty()) {
-        throw new DadosInvalidosException("Indique pelo menos um campo a alterar.");
-    }
-    if (!nome.isEmpty()) {
-        for (Colonia outra : colonias) {
-            if (outra.getId() != c.getId() && outra.getNome().equalsIgnoreCase(nome)) {
-                throw new DuplicadoException("Já existe uma colónia com o nome: " + nome);
+    //-----------------------------------//
+        // ---------- Filtros por perfil ----------
+    public List<Missao> getMissoesDoGestor(GestorColonia gestor) { //para garantir que o gestor só mexe nas suas missões, e não nas dos outros gestores.
+        List<Missao> resultado = new ArrayList<>();
+        for (Missao m : missoes) {
+            if (m.getGestor().equals(gestor)) {
+                resultado.add(m);
             }
         }
-        c.setNome(nome);
+        return resultado;
     }
-    if (!planeta.isEmpty()) {
-        c.setPlaneta(planeta);
-    }
-    return c;
-}
 
-// campos vazios = manter o valor atual; só altera depois de validar tudo
-public void editarDadosHabitante(Habitante h, String nome, String email,
+    public List<Missao> getMissoesDoHabitante(Habitante habitante) {
+        List<Missao> resultado = new ArrayList<>();
+        for (Missao m : missoes) {
+            if (m.temParticipante(habitante)) {
+                resultado.add(m);
+            }
+        }
+        return resultado;
+    }
+
+
+    // ---------- Edições ----------
+    // campos vazios = manter o valor atual
+    public Colonia editarColonia(int id, String novoNome, String novoPlaneta) throws NaoEncontradoException, DadosInvalidosException, DuplicadoException {
+        Colonia c = getColonia(id);
+        String nome = (novoNome == null) ? "" : novoNome.trim();
+        String planeta = (novoPlaneta == null) ? "" : novoPlaneta.trim();
+        if (nome.isEmpty() && planeta.isEmpty()) {
+            throw new DadosInvalidosException("Indique pelo menos um campo a alterar.");
+        }
+        if (!nome.isEmpty()) {
+            for (Colonia outra : colonias) {
+                if (outra.getId() != c.getId() && outra.getNome().equalsIgnoreCase(nome)) {
+                 throw new DuplicadoException("Já existe uma colónia com o nome: " + nome);
+                }
+            }
+            c.setNome(nome);
+        }
+        if (!planeta.isEmpty()) {
+            c.setPlaneta(planeta);
+        }
+        return c;
+    }
+
+    // campos vazios = manter o valor atual; só altera depois de validar tudo
+    public void editarDadosHabitante(Habitante h, String nome, String email,
                                  String profissao, String password)
             throws DadosInvalidosException, DuplicadoException {
         if (h == null || !habitantes.contains(h)) {
@@ -565,11 +566,9 @@ public void editarDadosHabitante(Habitante h, String nome, String email,
         }
     }
 
-
     // =========================================================================
     // CONTAGENS E ESTATÍSTICAS
     // =========================================================================
-
     public int contarMissoes(Habitante h) {
         if (h == null) {
             return 0;
@@ -603,21 +602,17 @@ public void editarDadosHabitante(Habitante h, String nome, String email,
         } catch (NaoEncontradoException e) { 
             colonia = null; 
         }
-
         int totalHabitantes = 0;
         int totalMissoes = 0;
         int totalDescobertas = 0;
         int missoesConcluidas = 0;
-
         if (colonia != null) {
             missoesConcluidas = colonia.getMissoesConcluidas();
-
             for (Habitante h : habitantes) {
                 if (colonia.equals(h.getColonia())) {
                     totalHabitantes++;
                 }
             }
-
             for (Missao m : missoes) {
                 boolean envolveColonia = false;
                 for (Habitante h : m.getEquipa()) {
@@ -630,14 +625,12 @@ public void editarDadosHabitante(Habitante h, String nome, String email,
                     totalMissoes++;
                 }
             }
-
             for (Descoberta d : descobertas) {
                 if(d.getHabitante() != null && colonia.equals(d.getHabitante().getColonia())) {
                     totalDescobertas++;
                 }
             }
         }
-
         Map<String, Integer> stats = new HashMap<>();
         stats.put("habitantes", totalHabitantes);
         stats.put("missoes", totalMissoes);
@@ -646,4 +639,19 @@ public void editarDadosHabitante(Habitante h, String nome, String email,
         return stats;
     }
 
-}
+
+
+
+    // Recalcula, a partir dos dados do sistema, as missões concluídas de cada colónia
+    private void atualizarMissoesConcluidas() {
+            for (Colonia c : colonias) {
+                int total = 0;
+                for (Missao m : missoes) {
+                    if (Missao.CONCLUIDA.equals(m.getEstado()) && missaoEnvolveColonia(m, c)) {
+                        total++;
+                    }
+                }
+                c.setMissoesConcluidas(total);
+            }
+        }
+    }

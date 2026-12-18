@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Colonia implements Serializable {
+public class Colonia implements Serializable, Identificavel {
     private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
 
@@ -26,6 +26,7 @@ public class Colonia implements Serializable {
         contadorId=valor;
     }
 
+    @Override
     public int getId() {
         return id;
     }
@@ -51,8 +52,9 @@ public class Colonia implements Serializable {
         return missoesConcluidas;
     }
 
-    public void incrementarMissoesConcluidas() {
-        missoesConcluidas++;
+    //o valor é calculado pelo SistemaColonias a partir das missões concluídas
+    public void setMissoesConcluidas(int missoesConcluidas) {
+        this.missoesConcluidas = missoesConcluidas;
     }
 
     public List<Habitante> getHabitantes() {
@@ -60,18 +62,18 @@ public class Colonia implements Serializable {
     }
 
     public boolean adicionarHabitante(Habitante habitante) {
-    if (habitante == null || habitante.getEmail() == null) {
-        return false;
-    }
-
-    for (int i = 0; i < habitantes.size(); i++) {
-        Habitante h = habitantes.get(i);
-        if (h.getEmail() != null && h.getEmail().equalsIgnoreCase(habitante.getEmail().trim())) {
-            return false; //email duplicado
+        if (habitante == null || habitante.getEmail() == null) {
+            return false;
         }
+
+        for (int i = 0; i < habitantes.size(); i++) {
+            Habitante h = habitantes.get(i);
+            if (h.getEmail() != null && h.getEmail().equalsIgnoreCase(habitante.getEmail().trim())) {
+                return false; //email duplicado
+            }
+        }
+        return habitantes.add(habitante);
     }
-    return habitantes.add(habitante);
-}
 
     public boolean removerHabitante(Habitante habitante) {
         return habitantes.remove(habitante);
@@ -82,7 +84,7 @@ public class Colonia implements Serializable {
         if (this == obj) return true;
         if (obj == null || this.getClass() != obj.getClass()) return false;
         Colonia c = (Colonia) obj;
-        return nome.equals(c.nome);
+        return id == c.id;
     }
 
     @Override

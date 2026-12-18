@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Missao implements Serializable{
+public class Missao implements Serializable, Identificavel {
     private static final long serialVersionUID = 1L;
 
     public static final String PLANEADA = "planeada";
@@ -30,6 +30,7 @@ public class Missao implements Serializable{
         this.id = contadorId++;
     }
 
+    @Override
     public int getId() {
         return id;
     }

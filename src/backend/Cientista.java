@@ -1,24 +1,24 @@
 package backend;
 
 public class Cientista extends Habitante{
-    private String areaCientista;
+    private String areaCientifica;
 
-    public Cientista(String nome, String email, String profissao, Colonia colonia, String areaCientista, String password){
+    public Cientista(String nome, String email, String profissao, Colonia colonia, String areaCientifica, String password){
         super(nome, email, profissao, colonia, password);
-        this.areaCientista=areaCientista;
+        this.areaCientifica=areaCientifica;
     }
 
-    public String getAreaCientista(){
-        return areaCientista;
+    public String getAreaCientifica(){
+        return areaCientifica;
     }
 
-    public void setAreaCientista(String areaCientista){
-        this.areaCientista=areaCientista;
+    public void setAreaCientifica(String areaCientifica){
+        this.areaCientifica=areaCientifica;
     }
 
     @Override
     public String toString() {
-        return "Cientista ( " + super.toString() + ", areaCientista=" + areaCientista + " )";
+        return "Cientista ( " + super.toString() + ", areaCientifica=" + areaCientifica + " )";
     }
 }
 

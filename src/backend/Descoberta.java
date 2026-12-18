@@ -2,7 +2,7 @@ package backend;
 
 import java.io.Serializable;
 
-public class Descoberta implements Serializable {
+public class Descoberta implements Serializable, Identificavel {
 
     private static final long serialVersionUID = 1L;
     private static int contadorId = 1;
@@ -22,6 +22,7 @@ public class Descoberta implements Serializable {
         this.descricao = descricao;
     }
 
+    @Override
     public int getId() {
         return id;
     }

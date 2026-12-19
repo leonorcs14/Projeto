@@ -195,11 +195,6 @@ public class SistemaColonias implements Serializable {
         return nova;
     }
 
-    public void adicionarColonia(Colonia colonia) {
-        if (colonia != null && !colonias.contains(colonia)) {
-            colonias.add(colonia);
-        }
-    }
 
     public Colonia getColonia(int id) throws NaoEncontradoException {
         Colonia c = (Colonia) procurarPorId(colonias, id);
@@ -223,9 +218,6 @@ public class SistemaColonias implements Serializable {
         return new ArrayList<>(colonias);
     }
 
-    public List<Colonia> getTodasColonias() {
-        return new ArrayList<>(colonias);
-    }
 
     public boolean removerColonia(int id) {
         try { 
@@ -267,8 +259,14 @@ public class SistemaColonias implements Serializable {
         Habitante novo;
         String detalheLimpo = detalhe == null ? "" : detalhe.trim(); 
         if ("1".equals(tipoLimpo) || "cientista".equals(tipoLimpo)) { 
+            if (detalheLimpo.isEmpty()) {
+                return null; // campo específico obrigatório
+            }
             novo = new Cientista(nomeLimpo, emailLimpo, profissaoLimpa, colonia, detalheLimpo, password); 
         } else if ("2".equals(tipoLimpo) || "engenheiro".equals(tipoLimpo)) { 
+            if (detalheLimpo.isEmpty()) {
+                return null; // campo específico obrigatório
+            }
             novo = new Engenheiro(nomeLimpo, emailLimpo, profissaoLimpa, colonia, detalheLimpo, password); 
         } else if ("3".equals(tipoLimpo) || "explorador".equals(tipoLimpo)) {
             novo = new Explorador(nomeLimpo, emailLimpo, profissaoLimpa, colonia, password);

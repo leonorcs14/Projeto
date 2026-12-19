@@ -34,12 +34,12 @@ public class Main {
             Utilizador utilizadorAtual = ecraLogin();
             if (utilizadorAtual == null) {
                 sairAplicacao = true;
-            } else if (utilizadorAtual instanceof Administrador admin) {
-                sairAplicacao = menuAdministrador(admin);
-            } else if (utilizadorAtual instanceof GestorColonia gestor) {
-                sairAplicacao = menuGestor(gestor);
-            } else if (utilizadorAtual instanceof Habitante habitante) {
-                sairAplicacao = menuHabitante(habitante);
+            } else if (utilizadorAtual instanceof Administrador) {
+                sairAplicacao = menuAdministrador((Administrador) utilizadorAtual);
+            } else if (utilizadorAtual instanceof GestorColonia) {
+                sairAplicacao = menuGestor((GestorColonia) utilizadorAtual);
+            } else if (utilizadorAtual instanceof Habitante) {
+                sairAplicacao = menuHabitante((Habitante) utilizadorAtual);
             }
         }
 
@@ -288,7 +288,7 @@ public class Main {
                     registarDescoberta(gestor);
                     break;
                 case 8:
-                    listarDescobertas();
+                    listarDescobertas(gestor);
                     break;
                 case 9:
                     System.out.println("Sessão terminada.");
@@ -364,7 +364,7 @@ public class Main {
         if (ok) {
             System.out.println(adicionar ? "Participante adicionado." : "Participante removido.");
         } else {
-            System.out.println("Operação não concluída (verifique o ID ou se já participa).");
+            System.out.println("Operação não concluída (verifique o ID, se já participa ou se a missão já está concluída).");
         }
     }
 
@@ -380,7 +380,7 @@ public class Main {
         if (sistema.alterarEstado(missao.getId(), novoEstado)) {
             System.out.println("Estado atualizado com sucesso.");
         } else {
-            System.out.println("Estado inválido.");
+            System.out.println("Estado inválido, ou a missão já está concluída (não pode ser reaberta).");
         }
     }
 
@@ -426,14 +426,18 @@ public class Main {
         }
     }
 
-    private static void listarDescobertas() {
-        System.out.println("\n--- Descobertas Registadas ---");
-        if (sistema.getDescobertas().isEmpty()) {
-            System.out.println("Não há descobertas registadas.");
-        } else {
-            for (Descoberta d : sistema.getDescobertas()) {
+    // lista só as descobertas das missões supervisionadas pelo gestor
+    private static void listarDescobertas(GestorColonia gestor) {
+        System.out.println("\n--- Descobertas das minhas missões ---");
+        boolean encontrou = false;
+        for (Descoberta d : sistema.getDescobertas()) {
+            if (d.getMissao().getGestor().equals(gestor)) {
                 System.out.println(d);
+                encontrou = true;
             }
+        }
+        if (!encontrou) {
+            System.out.println("Não há descobertas registadas.");
         }
     }
 
@@ -464,6 +468,7 @@ public class Main {
                 case 4:
                     System.out.println("Missões em que participa: " + sistema.contarMissoes(habitante));
                     System.out.println("Descobertas registadas: " + sistema.contarDescobertas(habitante));
+                    System.out.println("Missões realizadas (concluídas): " + sistema.contarMissoesRealizadas(habitante));
                     break;
                 case 5:
                     System.out.println("Sessão terminada.");
@@ -548,9 +553,10 @@ public class Main {
             sistema.getColonia(id);
             Map<String, Integer> stats = sistema.estatisticasPorColonia(id);
             System.out.println("--- Estatísticas ---");
-            for (Map.Entry<String, Integer> entry : stats.entrySet()) {
-                System.out.println(entry.getKey() + ": " + entry.getValue());
-            }
+            System.out.println("Habitantes: " + stats.get("habitantes"));
+            System.out.println("Missões em que a colónia participa: " + stats.get("missoes"));
+            System.out.println("Missões concluídas: " + stats.get("missoesConcluidas"));
+            System.out.println("Descobertas registadas: " + stats.get("descobertas"));
         } catch (NaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
         }
@@ -568,6 +574,7 @@ public class Main {
                         + " | Email: " + h.getEmail()
                         + " | Colónia: " + nomeColonia
                         + " | Missões: " + sistema.contarMissoes(h)
+                        + " (concluídas: " + sistema.contarMissoesRealizadas(h) + ")"
                         + " | Descobertas: " + sistema.contarDescobertas(h));
             }
         }

@@ -1,175 +1,261 @@
 @startuml
 skinparam classAttributeIconSize 0
-skinparam linetype ortho
+skinparam shadowing false
+hide empty members
 
-package "backend" {
-    interface Serializable
+class Exception <<java.lang>>
+interface Serializable <<java.io>>
+interface "Comparator<T>" as Comparator <<java.util>>
 
-    abstract class Utilizador implements Serializable {
-        - {static} serialVersionUID : long = 1L
-        - {static} contadorId : int = 1
-        - id : int
-        - nomeCompleto : String
-        - email : String
-        - password : String
-        + Utilizador(nomeCompleto : String, email : String, password : String)
-        + {static} setContadorId(valor : int) : void
-        + getId() : int
-        + getNomeCompleto() : String
-        + getEmail() : String
-        + getPassword() : String
-        + equals(obj : Object) : boolean
-        + hashCode() : int
-        + toString() : String
-    }
+package backend {
 
-    class Administrador extends Utilizador {
-        + Administrador(nomeCompleto : String, email : String, password : String)
-    }
+  interface Identificavel {
+    + getId() : int
+  }
 
-    class GestorColonia extends Utilizador {
-        - missoesSupervisionadas : int
-        + GestorColonia(nomeCompleto : String, email : String, password : String)
-        + getMissoesSupervisionadas() : int
-        + adicionarMissao() : void
-        + removerMissao() : void
-    }
+  abstract class Utilizador {
+    - {static} serialVersionUID : long = 1L
+    - {static} contadorId : int = 1
+    - id : int
+    - nomeCompleto : String
+    - email : String
+    - password : String
+    + Utilizador(nomeCompleto : String, email : String, password : String)
+    + {static} setContadorId(valor : int) : void
+    + getId() : int
+    + getNomeCompleto() : String
+    + setNomeCompleto(nomeCompleto : String) : void
+    + getEmail() : String
+    + setEmail(email : String) : void
+    + getPassword() : String
+    + setPassword(password : String) : void
+    + equals(obj : Object) : boolean
+    + hashCode() : int
+    + toString() : String
+  }
 
-    class Habitante extends Utilizador {
-        - profissao : String
-        - colonia : Colonia
-        + Habitante(nomeCompleto : String, email : String, profissao : String, colonia : Colonia, password : String)
-        + getProfissao() : String
-        + getColonia() : Colonia
-    }
+  class Habitante {
+    - profissao : String
+    - colonia : Colonia
+    + Habitante(nome, email, profissao : String, colonia : Colonia, password : String)
+    + getProfissao() : String
+    + setProfissao(profissao : String) : void
+    + getColonia() : Colonia
+  }
 
-    class Cientista extends Habitante {
-        - areaCientifica : String
-        + Cientista(nomeCompleto : String, email : String, profissao : String, colonia : Colonia, areaCientifica : String, password : String)
-        + getAreaCientifica() : String
-    }
+  class Cientista {
+    - areaCientifica : String
+    + Cientista(nome, email, profissao : String, colonia : Colonia, areaCientifica, password : String)
+    + getAreaCientifica() : String
+    + setAreaCientifica(areaCientifica : String) : void
+  }
 
-    class Engenheiro extends Habitante {
-        - especialidadeTecnica : String
-        + Engenheiro(nomeCompleto : String, email : String, profissao : String, colonia : Colonia, especialidadeTecnica : String, password : String)
-        + getEspecialidadeTecnica() : String
-    }
+  class Engenheiro {
+    - especialidadeTecnica : String
+    + Engenheiro(nome, email, profissao : String, colonia : Colonia, especialidadeTecnica, password : String)
+    + getEspecialidadeTecnica() : String
+    + setEspecialidadeTecnica(especialidadeTecnica : String) : void
+  }
 
-    class Explorador extends Habitante {
-        + Explorador(nomeCompleto : String, email : String, profissao : String, colonia : Colonia, password : String)
-    }
+  class Explorador {
+    + Explorador(nome, email, profissao : String, colonia : Colonia, password : String)
+  }
 
-    class Colonia implements Serializable {
-        - {static} serialVersionUID : long = 1L
-        - {static} contadorId : int = 1
-        - id : int
-        - nome : String
-        - planeta : String
-        - habitantes : List<Habitante>
-        - missoesConcluidas : int
-        + Colonia(nome : String, planeta : String)
-        + {static} setContadorId(valor : int) : void
-        + getId() : int
-        + getNome() : String
-        + getPlaneta() : String
-        + getHabitantes() : List<Habitante>
-        + getMissoesConcluidas() : int
-        + adicionarHabitante(h : Habitante) : void
-        + removerHabitante(h : Habitante) : boolean
-        + incrementarMissoesConcluidas() : void
-    }
+  class GestorColonia {
+    - missoesSupervisionadas : int
+    + GestorColonia(nomeCompleto, email, password : String)
+    + getMissoesSupervisionadas() : int
+    + adicionarMissao() : void
+    + removerMissao() : void
+  }
 
-    class Missao implements Serializable {
-        - {static} serialVersionUID : long = 1L
-        - {static} contadorId : int = 1
-        - id : int
-        - designacao : String
-        - objetivo : String
-        - equipa : List<Habitante>
-        - gestor : GestorColonia
-        - estado : String
-        + Missao(designacao : String, objetivo : String, gestor : GestorColonia)
-        + {static} setContadorId(valor : int) : void
-        + getId() : int
-        + getDesignacao() : String
-        + getObjetivo() : String
-        + getEquipa() : List<Habitante>
-        + getGestor() : GestorColonia
-        + getEstado() : String
-        + temParticipante(h : Habitante) : boolean
-        + adicionarParticipante(h : Habitante) : boolean
-        + removerParticipante(h : Habitante) : boolean
-        + setEstado(novoEstado : String) : boolean
-    }
+  class Administrador {
+    + Administrador(nomeCompleto, email, password : String)
+  }
 
-    class Descoberta implements Serializable {
-        - {static} serialVersionUID : long = 1L
-        - {static} contadorId : int = 1
-        - id : int
-        - missao : Missao
-        - habitante : Habitante
-        - tipoDescoberta : String
-        - data : String
-        - descricao : String
-        + Descoberta(missao : Missao, habitante : Habitante, tipoDescoberta : String, data : String, descricao : String)
-        + {static} setContadorId(valor : int) : void
-        + getId() : int
-        + getMissao() : Missao
-        + getHabitante() : Habitante
-        + getTipoDescoberta() : String
-        + getData() : String
-        + getDescricao() : String
-    }
+  class Colonia {
+    - {static} serialVersionUID : long = 1L
+    - {static} contadorId : int = 1
+    - id : int
+    - nome : String
+    - planeta : String
+    - habitantes : List<Habitante>
+    - missoesConcluidas : int
+    + Colonia(nome : String, planeta : String)
+    + {static} setContadorId(valor : int) : void
+    + getId() : int
+    + getNome() : String
+    + setNome(nome : String) : void
+    + getPlaneta() : String
+    + setPlaneta(planeta : String) : void
+    + getMissoesConcluidas() : int
+    + setMissoesConcluidas(missoesConcluidas : int) : void
+    + getHabitantes() : List<Habitante>
+    + adicionarHabitante(h : Habitante) : boolean
+    + removerHabitante(h : Habitante) : boolean
+    + equals(obj : Object) : boolean
+    + hashCode() : int
+    + toString() : String
+  }
 
-    class SistemaColonias implements Serializable {
-        - {static} serialVersionUID : long = 1L
-        - colonias : List<Colonia>
-        - habitantes : List<Habitante>
-        - gestores : List<GestorColonia>
-        - administradores : List<Administrador>
-        - missoes : List<Missao>
-        - descobertas : List<Descoberta>
-        + SistemaColonias()
-        + {static} guardar(sistema : SistemaColonias, ficheiro : String) : void
-        + {static} carregar(ficheiro : String) : SistemaColonias
-        + emailExiste(email : String) : boolean
-        + autenticar(email : String, password : String) : Utilizador
-        + criarColonia(nome : String, planeta : String) : Colonia
-        + getColonia(id : int) : Colonia
-        + getColonias() : List<Colonia>
-        + removerColonia(id : int) : boolean
-        + criarHabitante(...) : Habitante
-        + criarGestor(nome : String, email : String, password : String) : GestorColonia
-        + criarAdministrador(nome : String, email : String, password : String) : Administrador
-        + removerHabitante(id : int) : boolean
-        + criarMissao(designacao : String, objetivo : String, gestor : GestorColonia) : Missao
-        + adicionarParticipante(missaoId : int, habitanteId : int) : boolean
-        + alterarEstado(missaoId : int, novoEstado : String) : boolean
-        + registarDescoberta(...) : Descoberta
-        + contarMissoes(h : Habitante) : int
-        + contarDescobertas(h : Habitante) : int
-        + estatisticasPorColonia(coloniaId : int) : Map<String, Integer>
-    }
+  class Missao {
+    + {static} PLANEADA : String = "planeada"
+    + {static} EM_CURSO : String = "em curso"
+    + {static} CONCLUIDA : String = "concluida"
+    - {static} serialVersionUID : long = 1L
+    - {static} contadorId : int = 1
+    - id : int
+    - designacao : String
+    - objetivo : String
+    - equipa : List<Habitante>
+    - gestor : GestorColonia
+    - estado : String
+    + Missao(designacao : String, objetivo : String, gestor : GestorColonia)
+    + {static} setContadorId(valor : int) : void
+    + getId() : int
+    + getDesignacao() : String
+    + setDesignacao(designacao : String) : void
+    + getObjetivo() : String
+    + setObjetivo(objetivo : String) : void
+    + getGestor() : GestorColonia
+    + getEstado() : String
+    + setEstado(novoEstado : String) : boolean
+    + getEquipa() : List<Habitante>
+    + temParticipante(h : Habitante) : boolean
+    + adicionarParticipante(h : Habitante) : boolean
+    + removerParticipante(h : Habitante) : boolean
+  }
 
-    class DadosInvalidosException {
-        + DadosInvalidosException(message : String)
-    }
+  class Descoberta {
+    - {static} serialVersionUID : long = 1L
+    - {static} contadorId : int = 1
+    - id : int
+    - missao : Missao
+    - habitante : Habitante
+    - tipoDescoberta : String
+    - data : String
+    - descricao : String
+    + Descoberta(missao : Missao, habitante : Habitante, tipoDescoberta, data, descricao : String)
+    + {static} setContadorId(valor : int) : void
+    + getId() : int
+    + getMissao() : Missao
+    + getHabitante() : Habitante
+    + getTipoDescoberta() : String
+    + setTipoDescoberta(tipo : String) : void
+    + getData() : String
+    + setData(data : String) : void
+    + getDescricao() : String
+    + setDescricao(descricao : String) : void
+  }
 
-    class DuplicadoException {
-        + DuplicadoException(message : String)
-    }
+  class SistemaColonias {
+    - {static} serialVersionUID : long = 1L
+    - colonias : List<Colonia>
+    - habitantes : List<Habitante>
+    - gestores : List<GestorColonia>
+    - administradores : List<Administrador>
+    - missoes : List<Missao>
+    - descobertas : List<Descoberta>
+    + SistemaColonias()
+    + {static} guardar(sistema : SistemaColonias, ficheiro : String) : void
+    + {static} carregar(ficheiro : String) : SistemaColonias
+    + emailExiste(email : String) : boolean
+    + autenticar(email : String, password : String) : Utilizador
+    + criarColonia(nome : String, planeta : String) : Colonia
+    + editarColonia(id : int, novoNome : String, novoPlaneta : String) : Colonia
+    + getColonia(id : int) : Colonia
+    + getColonias() : List<Colonia>
+    + removerColonia(id : int) : boolean
+    + criarHabitante(tipo, nome, email, profissao, colonia, detalhe, password) : Habitante
+    + editarDadosHabitante(h : Habitante, nome, email, profissao, password) : void
+    + getHabitante(id : int) : Habitante
+    + getHabitantes() : List<Habitante>
+    + removerHabitante(id : int) : boolean
+    + criarGestor(nome, email, password : String) : GestorColonia
+    + getGestor(id : int) : GestorColonia
+    + getGestores() : List<GestorColonia>
+    + removerGestor(id : int) : boolean
+    + criarAdministrador(nome, email, password : String) : Administrador
+    + getAdministrador(id : int) : Administrador
+    + getAdministradores() : List<Administrador>
+    + removerAdministrador(id : int) : boolean
+    + criarMissao(designacao, objetivo : String, gestor : GestorColonia) : Missao
+    + getMissao(id : int) : Missao
+    + getMissoes() : List<Missao>
+    + getMissoesDoGestor(gestor : GestorColonia) : List<Missao>
+    + getMissoesDoHabitante(h : Habitante) : List<Missao>
+    + adicionarParticipante(missaoId : int, habitanteId : int) : boolean
+    + removerParticipante(missaoId : int, habitanteId : int) : boolean
+    + alterarEstado(missaoId : int, novoEstado : String) : boolean
+    + removerMissao(missaoId : int) : boolean
+    + registarDescoberta(missaoId, habitanteId, tipo, data, descricao) : Descoberta
+    + removerDescoberta(descobertaId : int) : boolean
+    + getDescobertas() : List<Descoberta>
+    + contarMissoes(h : Habitante) : int
+    + contarMissoesRealizadas(h : Habitante) : int
+    + contarDescobertas(h : Habitante) : int
+    + estatisticasPorColonia(coloniaId : int) : Map<String, Integer>
+    - procurarPorId(lista : List<? extends Identificavel>, id : int) : Identificavel
+    - missaoEnvolveColonia(m : Missao, c : Colonia) : boolean
+    - atualizarMissoesConcluidas() : void
+  }
 
-    class NaoEncontradoException {
-        + NaoEncontradoException(message : String)
-    }
+  class UtilizadorNomeComparator {
+    + compare(u1 : Utilizador, u2 : Utilizador) : int
+  }
+  class ColoniaNomeComparator {
+    + compare(c1 : Colonia, c2 : Colonia) : int
+  }
+  class MissaoDesignacaoComparator {
+    + compare(m1 : Missao, m2 : Missao) : int
+  }
+
+  class DadosInvalidosException {
+    + DadosInvalidosException(message : String)
+  }
+  class DuplicadoException {
+    + DuplicadoException(message : String)
+  }
+  class NaoEncontradoException {
+    + NaoEncontradoException(message : String)
+  }
 }
 
-package "frontend" {
-    class Main {
-        + {static} main(args : String[]) : void
-    }
+package frontend {
+  class Main {
+    + {static} main(args : String[]) : void
+  }
 }
 
+' ----- Herança -----
+Utilizador <|-- Habitante
+Utilizador <|-- GestorColonia
+Utilizador <|-- Administrador
+Habitante <|-- Cientista
+Habitante <|-- Engenheiro
+Habitante <|-- Explorador
+
+Exception <|-- DadosInvalidosException
+Exception <|-- DuplicadoException
+Exception <|-- NaoEncontradoException
+
+' ----- Interfaces implementadas -----
+Serializable <|.. Utilizador
+Serializable <|.. Colonia
+Serializable <|.. Missao
+Serializable <|.. Descoberta
+Serializable <|.. SistemaColonias
+
+Identificavel <|.. Utilizador
+Identificavel <|.. Colonia
+Identificavel <|.. Missao
+Identificavel <|.. Descoberta
+
+Comparator <|.. UtilizadorNomeComparator
+Comparator <|.. ColoniaNomeComparator
+Comparator <|.. MissaoDesignacaoComparator
+
+' ----- Associações -----
 Habitante "0..*" --> "0..1" Colonia : colonia
 Colonia "1" o-- "0..*" Habitante : habitantes
 Missao "0..*" --> "1" GestorColonia : gestor
@@ -177,6 +263,7 @@ Missao "0..*" o-- "0..*" Habitante : equipa
 Descoberta "0..*" --> "1" Missao : missao
 Descoberta "0..*" --> "1" Habitante : habitante
 
+' ----- Composição no sistema -----
 SistemaColonias "1" *-- "0..*" Colonia
 SistemaColonias "1" *-- "0..*" Habitante
 SistemaColonias "1" *-- "0..*" GestorColonia
@@ -184,12 +271,14 @@ SistemaColonias "1" *-- "0..*" Administrador
 SistemaColonias "1" *-- "0..*" Missao
 SistemaColonias "1" *-- "0..*" Descoberta
 
+' ----- Dependências -----
+SistemaColonias ..> Identificavel : usa
 SistemaColonias ..> DadosInvalidosException : throws
 SistemaColonias ..> DuplicadoException : throws
 SistemaColonias ..> NaoEncontradoException : throws
-Main ..> SistemaColonias : usa
 
-Exception <|-- DadosInvalidosException
-Exception <|-- DuplicadoException
-Exception <|-- NaoEncontradoException
+Main ..> SistemaColonias : usa
+Main ..> UtilizadorNomeComparator : usa
+Main ..> ColoniaNomeComparator : usa
+Main ..> MissaoDesignacaoComparator : usa
 @enduml

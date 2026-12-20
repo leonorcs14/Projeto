@@ -615,6 +615,10 @@ public class Main {
         String nome = scanner.nextLine();
         System.out.print("Email: ");
         String email = scanner.nextLine();
+        if (!SistemaColonias.emailValido(email)) {
+            System.out.println("Email inválido: tem de conter '@' e terminar em '.pt'.");
+            return;
+        }
         System.out.print("Profissão: ");
         String profissao = scanner.nextLine();
         System.out.print("Password: ");
@@ -658,6 +662,10 @@ public class Main {
         String nome = scanner.nextLine();
         System.out.print("Email: ");
         String email = scanner.nextLine();
+        if (!SistemaColonias.emailValido(email)) {
+            System.out.println("Email inválido: tem de conter '@' e terminar em '.pt'.");
+            return;
+        }
         System.out.print("Password: ");
         String password = scanner.nextLine();
 
@@ -673,6 +681,10 @@ public class Main {
         String nome = scanner.nextLine();
         System.out.print("Email: ");
         String email = scanner.nextLine();
+        if (!SistemaColonias.emailValido(email)) {
+            System.out.println("Email inválido: tem de conter '@' e terminar em '.pt'.");
+            return;
+        }
         System.out.print("Password: ");
         String password = scanner.nextLine();
 

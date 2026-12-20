@@ -123,6 +123,11 @@ public class SistemaColonias implements Serializable {
         return email.trim().toLowerCase();
     }
 
+    // um email válido tem um único '@', com texto antes e depois, e termina em ".pt"
+    public static boolean emailValido(String email) {
+        return email != null && email.trim().toLowerCase().matches("^[^@\\s]+@[^@\\s]+\\.pt$");
+    }
+
     public boolean emailExiste(String email) {
         if (email == null || email.trim().isEmpty()) {
             return false;
@@ -241,7 +246,8 @@ public class SistemaColonias implements Serializable {
         if (nome == null || nome.trim().isEmpty() 
             || email == null || email.trim().isEmpty() 
             || profissao == null || profissao.trim().isEmpty() 
-            || colonia == null || password == null || password.trim().isEmpty()) { 
+            || colonia == null || password == null || password.trim().isEmpty()
+            || !emailValido(email)) { 
         return null;
         }
         try {  //exception ao ver se a colónia existe, se não existir, devolve null.
@@ -282,6 +288,7 @@ public class SistemaColonias implements Serializable {
         if (nome == null || nome.trim().isEmpty()
             || email == null || email.trim().isEmpty() 
             || password == null || password.trim().isEmpty()
+            || !emailValido(email)
             || emailExiste(email)) {
             return null;
         }
@@ -294,6 +301,7 @@ public class SistemaColonias implements Serializable {
         if (nome == null || nome.trim().isEmpty() 
             || email == null || email.trim().isEmpty() 
             || password == null || password.trim().isEmpty()
+            || !emailValido(email)
             || emailExiste(email)) {
             return null;
         }
@@ -546,6 +554,9 @@ public class SistemaColonias implements Serializable {
             throw new DadosInvalidosException("Habitante inválido.");
         }
         String emailNovo = normalizarEmail(email); // devolve "" se vazio
+        if (!emailNovo.isEmpty() && !emailValido(emailNovo)) {
+            throw new DadosInvalidosException("Email inválido: tem de conter '@' e terminar em '.pt'.");
+        }
         if (!emailNovo.isEmpty() && !emailNovo.equalsIgnoreCase(h.getEmail())
                 && emailExiste(emailNovo)) {
             throw new DuplicadoException("O email " + emailNovo + " já está registado.");

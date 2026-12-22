@@ -4,8 +4,8 @@ import java.io.Serializable;
 
 public class Descoberta implements Serializable, Identificavel {
 
-    private static final long serialVersionUID = 1L;
-    private static int contadorId = 1;
+    private static final long serialVersionUID = 1L; // Adiciona um número de versão para a serialização
+    private static int contadorId = 1; // Contador estático para gerar IDs únicos para cada instância de Descoberta
     private final int id; 
     private final Missao missao; 
     private final Habitante habitante;
@@ -23,11 +23,11 @@ public class Descoberta implements Serializable, Identificavel {
     }
 
     @Override
-    public int getId() {
+    public int getId() { //o método getId() é obrigatório por causa da interface Identificavel
         return id;
     }
 
-    public static void setContadorId(int valor) {
+    public static void setContadorId(int valor) { //método estático para definir o valor do contadorId, usado para manter a consistência dos IDs ao carregar dados de um arquivo
         contadorId = valor;
     }
 
@@ -57,7 +57,7 @@ public class Descoberta implements Serializable, Identificavel {
         this.tipoDescoberta = tipoDescoberta;
     }
 
-    public void setData(String data) {
+    public void setData(String data) { //o formato da data é validado no SistemaColonias antes de criar a Descoberta
         this.data = data;
     }
 
@@ -66,16 +66,16 @@ public class Descoberta implements Serializable, Identificavel {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || this.getClass() != obj.getClass()) return false;
-        Descoberta d = (Descoberta) obj;
+    public boolean equals(Object obj) { //verifica se dois objetos Descoberta são iguais com base no ID
+        if (this == obj) return true; 
+        if (obj == null || this.getClass() != obj.getClass()) return false; //verifica se o objeto é nulo ou se não é da mesma classe
+        Descoberta d = (Descoberta) obj; //verifica se o ID é igual
         return id == d.id;
     }
 
     @Override
-    public int hashCode() { 
-        return Integer.hashCode(id);
+    public int hashCode() {  //gera um código hash baseado no ID da Descoberta
+        return Integer.hashCode(id); 
     }
 
     @Override

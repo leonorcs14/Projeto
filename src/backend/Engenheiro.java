@@ -1,6 +1,6 @@
 package backend;
 
-public class Engenheiro extends Habitante{
+public class Engenheiro extends Habitante{ //engenheiro é uma subclasse de Habitante, porque é um habitante especializado em engenharia, e herda os atributos e métodos da classe Habitante.
     private String especialidadeTecnica;
 
     public Engenheiro(String nome, String email, String profissao, Colonia colonia, String especialidadeTecnica, String password){

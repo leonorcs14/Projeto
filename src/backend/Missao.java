@@ -4,14 +4,15 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Missao implements Serializable, Identificavel {
+public class Missao implements Serializable, Identificavel { //classe que representa uma missão, que é uma tarefa ou objetivo a 
+// ser realizado por uma equipa de habitantes sob a supervisão de um gestor de colônia 
     private static final long serialVersionUID = 1L;
 
-    public static final String PLANEADA = "planeada";
-    public static final String EM_CURSO = "em curso";
-    public static final String CONCLUIDA = "concluida";
+    public static final String PLANEADA = "planeada"; //inicializa a constante PLANEADA com o valor "planeada", representando o estado inicial de uma missão
+    public static final String EM_CURSO = "em curso"; //inicializa a constante EM_CURSO com o valor "em curso", representando o estado de uma missão em execução
+    public static final String CONCLUIDA = "concluida"; //inicializa a constante CONCLUIDA com o valor "concluida", representando o estado de uma missão concluída
 
-    private static int contadorId=1;
+    private static int contadorId=1; 
 
     private final int id;
     private String designacao;
@@ -64,7 +65,7 @@ public class Missao implements Serializable, Identificavel {
     }
 
     public boolean setEstado(String novoEstado) { //só permite alterar o estado para os valores válidos
-        if(novoEstado.equals(PLANEADA) || novoEstado.equals(EM_CURSO) || novoEstado.equals(CONCLUIDA)) {
+        if(novoEstado.equals(PLANEADA) || novoEstado.equals(EM_CURSO) || novoEstado.equals(CONCLUIDA)) { 
             this.estado = novoEstado;
             return true;
         } 
@@ -76,12 +77,12 @@ public class Missao implements Serializable, Identificavel {
         return new ArrayList<>(equipa);
     }
 
-    public boolean temParticipante(Habitante participante) {
-        return equipa.contains(participante);
+    public boolean temParticipante(Habitante participante) { //verifica se um determinado habitante já faz parte da equipa da missão
+        return equipa.contains(participante); //retorna true se o participante estiver na lista equipa, caso contrário retorna false
     }
 
-    public boolean adicionarParticipante(Habitante participante) {
-        if (!temParticipante(participante)) {
+    public boolean adicionarParticipante(Habitante participante) { //
+        if (!temParticipante(participante)) { //se o participante não estiver na lista equipa, adiciona-o à lista e retorna true, caso contrário retorna false
             equipa.add(participante);
             return true;
         }
@@ -92,18 +93,19 @@ public class Missao implements Serializable, Identificavel {
         return equipa.remove(participante);
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+    @Override //sobrescreve o método equals() da classe Object para comparar objetos Missao com base no seu identificador único (id)
+    public boolean equals(Object o) { 
+        if (this == o) return true; //verifica se os dois objetos referenciam o mesmo endereço de memória, ou seja, se são o mesmo objeto. Se forem iguais, retorna true
+        if (o == null || getClass() != o.getClass()) return false; //verifica se o objeto passado como parâmetro é null ou se pertence a uma
+        // classe diferente da classe Missao. Se for null ou de classe diferente, retorna false
 
-        Missao missao = (Missao) o;
+        Missao missao = (Missao) o; //faz o cast do objeto para a classe Missao, permitindo acessar o atributo id do objeto missao
 
-        return id == missao.id;
+        return id == missao.id; //compara o identificador único (id) do objeto atual com o identificador único do objeto missao. Se forem iguais, retorna true, caso contrário retorna false
     }
 
-    @Override 
-    public int hashCode() { 
+    @Override //sobrescreve o método hashCode() da classe Object para fornecer um código hash baseado no identificador único (id) da missão
+    public int hashCode() {
         return Integer.hashCode(id);
     } 
 

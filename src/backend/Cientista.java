@@ -1,14 +1,14 @@
 package backend;
 
-public class Cientista extends Habitante{
+public class Cientista extends Habitante{ //criar um cientista (tipo de habitante com privilégios especiais)
     private String areaCientifica;
 
-    public Cientista(String nome, String email, String profissao, Colonia colonia, String areaCientifica, String password){
+    public Cientista(String nome, String email, String profissao, Colonia colonia, String areaCientifica, String password){ //construtor 
         super(nome, email, profissao, colonia, password);
         this.areaCientifica=areaCientifica;
     }
 
-    public String getAreaCientifica(){
+    public String getAreaCientifica(){ 
         return areaCientifica;
     }
 

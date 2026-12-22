@@ -23,7 +23,7 @@ public class SistemaColonias implements Serializable {
     private final List<Administrador> administradores;
     private final List<Missao> missoes;
     private final List<Descoberta> descobertas;
-    public SistemaColonias() {
+    public SistemaColonias() { //construtor que inicializa as listas de entidades do sistema
         this.colonias = new ArrayList<>();
         this.habitantes = new ArrayList<>();
         this.gestores = new ArrayList<>();
@@ -32,14 +32,14 @@ public class SistemaColonias implements Serializable {
         this.descobertas = new ArrayList<>();
     }
 
-    public static void guardar(SistemaColonias sistema, String ficheiro) throws IOException {
-        if (sistema == null || ficheiro == null) { 
+    public static void guardar(SistemaColonias sistema, String ficheiro) throws IOException { 
+        if (sistema == null || ficheiro == null) { //verifica se o sistema ou o ficheiro são nulos, e lança uma exceção IOException com uma mensagem apropriada
             throw new IOException("Sistema ou ficheiro inválido.");
         }
-        ObjectOutputStream oos = null;
-        try{
+        ObjectOutputStream oos = null; //criar stream para escrever o objeto no ficheiro
+        try{ //bloco try-finally para garantir que a stream será fechada mesmo que haja uma exceção
             oos=new ObjectOutputStream(new FileOutputStream(ficheiro)); //criar stream para escrever o objeto no ficheiro
-            oos.writeObject(sistema);
+            oos.writeObject(sistema); //escrever o objeto sistema no ficheiro
         }finally{ //garantia de que a stream será fechada mesmo que haja uma exceção
             if(oos!=null){
                 oos.close();//fechar sempre a stream para não haver leaks de memória
@@ -47,61 +47,61 @@ public class SistemaColonias implements Serializable {
         }
     }
 
-    public static SistemaColonias carregar(String ficheiro){
-        if (ficheiro == null || ficheiro.trim().isEmpty()) {
+    public static SistemaColonias carregar(String ficheiro){ 
+        if (ficheiro == null || ficheiro.trim().isEmpty()) { //se o ficheiro é nulo ou vazio, retorna um novo objeto SistemaColonias
             return new SistemaColonias();
         }
         
-        ObjectInputStream ois = null;
-        try {
-            ois = new ObjectInputStream(new FileInputStream(ficheiro));
-            SistemaColonias sistema = (SistemaColonias) ois.readObject();
-            sistema.atualizarContadorId();
+        ObjectInputStream ois = null; //criar stream para ler o objeto do ficheiro
+        try { 
+            ois = new ObjectInputStream(new FileInputStream(ficheiro)); //criar stream para ler o objeto do ficheiro
+            SistemaColonias sistema = (SistemaColonias) ois.readObject();//ler o objeto do ficheiro e fazer cast para SistemaColonias
+            sistema.atualizarContadorId();//atualizar o contador de IDs para garantir que os novos objetos criados terão IDs únicos
             return sistema;
-        } catch (FileNotFoundException e) {
+        } catch (FileNotFoundException e) { //se o ficheiro não for encontrado, retorna um novo objeto SistemaColonias
             return new SistemaColonias(); // primeira execução: ainda não há ficheiro
-        } catch (IOException | ClassNotFoundException e) {
+        } catch (IOException | ClassNotFoundException e) { //se houver algum erro ao ler o ficheiro ou ao fazer cast, imprime uma mensagem de erro e retorna um novo objeto SistemaColonias
             System.out.println("Erro ao carregar os dados: " + e.getMessage());
             return new SistemaColonias();
-        } finally {
-            if (ois != null) {
-                try {
+        } finally { //garantia de que a stream será fechada mesmo que haja uma exceção
+            if (ois != null) { //verifica se a stream não é nula antes de tentar fechá-la
+                try { 
                     ois.close(); // fechar sempre a stream
-                } catch (IOException e) {
+                } catch (IOException e) { //se houver algum erro ao fechar a stream, imprime uma mensagem de erro
                     System.out.println("Erro ao fechar o ficheiro: " + e.getMessage());
                 }
             }
         }
     }
 
-    private void atualizarContadorId() {
+    private void atualizarContadorId() { //permite encontrar o maior ID usado em cada tipo de entidade e atualizar o contador de IDs para garantir que os novos objetos criados terão IDs únicos
         int maxUtilizador = 0;
     
-        for (Habitante h : habitantes) {
+        for (Habitante h : habitantes) { //for para percorrer a lista de habitantes e encontrar o maior ID usado
             if (h.getId() > maxUtilizador) maxUtilizador = h.getId();
         }
     
-        for (GestorColonia g : gestores) {
+        for (GestorColonia g : gestores) { //para percorrer lista de gestores e encontrar o maior ID usado
             if (g.getId() > maxUtilizador) maxUtilizador = g.getId();
         }
     
-        for (Administrador a : administradores) {
+        for (Administrador a : administradores) { //lista de administradores e encontrar o maior ID usado
             if (a.getId() > maxUtilizador) maxUtilizador = a.getId();
         }
     
-        Utilizador.setContadorId(maxUtilizador + 1);
+        Utilizador.setContadorId(maxUtilizador + 1); //atualiza o contador de IDs para garantir que os novos objetos criados terão IDs únicos
     
         int maxColonia = 0;
     
-        for (Colonia c : colonias) {
+        for (Colonia c : colonias) { //percorre a lista de colônias e encontra o maior ID usado
             if (c.getId() > maxColonia) maxColonia = c.getId();
         }
     
-        Colonia.setContadorId(maxColonia + 1);
+        Colonia.setContadorId(maxColonia + 1); //atualiza o contador de IDs para garantir que os novos objetos criados terão IDs únicos
     
         int maxMissao = 0;
     
-        for (Missao m : missoes) {
+        for (Missao m : missoes) { //percorre a lista de missões e encontra o maior ID usado
             if (m.getId() > maxMissao) maxMissao = m.getId();
         }
     
@@ -116,7 +116,7 @@ public class SistemaColonias implements Serializable {
         Descoberta.setContadorId(maxDescoberta + 1);
     }
 
-    private String normalizarEmail(String email) {
+    private String normalizarEmail(String email) { //remove espaços em branco e converte para minúsculas
         if (email == null || email.trim().isEmpty()) {
             return ""; // Retorna uma string vazia para emails nulos ou vazios
         }
@@ -128,20 +128,20 @@ public class SistemaColonias implements Serializable {
         return email != null && email.trim().toLowerCase().matches("^[^@\\s]+@[^@\\s]+\\.pt$");
     }
 
-    public boolean emailExiste(String email) {
-        if (email == null || email.trim().isEmpty()) {
+    public boolean emailExiste(String email) { //verifica se o email já existe entre os habitantes, gestores ou administradores
+        if (email == null || email.trim().isEmpty()) { //se nulo ou vazio, retorna false
             return false;
         }
     
-        String alvo = email.trim().toLowerCase();
-        for (Habitante h : habitantes) {
-            if (h.getEmail() != null && alvo.equals(h.getEmail().trim().toLowerCase())) {
+        String alvo = email.trim().toLowerCase(); //normaliza o email para comparação
+        for (Habitante h : habitantes) { //percorre lista de habitantes e verifica se o email já existe
+            if (h.getEmail() != null && alvo.equals(h.getEmail().trim().toLowerCase())) {  //se não for null e for igual ao email normalizado
                 return true;
             }
         }
     
         for (GestorColonia g : gestores) {
-            if (g.getEmail() != null && alvo.equals(g.getEmail().trim().toLowerCase())) {
+            if (g.getEmail() != null && alvo.equals(g.getEmail().trim().toLowerCase())) { 
                 return true;
             }
         }
@@ -155,8 +155,8 @@ public class SistemaColonias implements Serializable {
     }
 
     //tirei a função validarEmailUnico porque não a usávamos.
-    public Utilizador autenticar(String email, String password) {
-        if (email == null || email.trim().isEmpty() || password == null) {
+    public Utilizador autenticar(String email, String password) { 
+        if (email == null || email.trim().isEmpty() || password == null) { 
             return null;
         }
         String alvo = email.trim().toLowerCase();

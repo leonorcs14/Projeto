@@ -4,14 +4,14 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Colonia implements Serializable, Identificavel {
-    private static final long serialVersionUID = 1L;
-    private static int contadorId = 1;
+public class Colonia implements Serializable, Identificavel { // Implementa a interface Identificavel para fornecer um método getId()
+    private static final long serialVersionUID = 1L; // Adiciona um número de versão para a serialização
+    private static int contadorId = 1; // Contador estático para gerar IDs únicos para cada instância de Colonia
 
     private final int id;
     private String nome;
     private String planeta;
-    private final List<Habitante> habitantes;
+    private final List<Habitante> habitantes; 
     private int missoesConcluidas;
 
     public Colonia(String nome, String planeta) {
@@ -26,8 +26,8 @@ public class Colonia implements Serializable, Identificavel {
         contadorId=valor;
     }
 
-    @Override
-    public int getId() {
+    @Override 
+    public int getId() { //o método getId() é obrigatório por causa da interface Identificavel
         return id;
     }
 
@@ -48,12 +48,12 @@ public class Colonia implements Serializable, Identificavel {
         this.planeta = planeta;
     }
     
-    public int getMissoesConcluidas() {
+    public int getMissoesConcluidas() { //o valor é calculado pelo SistemaColonias a partir das missões concluídas
         return missoesConcluidas;
     }
 
     //o valor é calculado pelo SistemaColonias a partir das missões concluídas
-    public void setMissoesConcluidas(int missoesConcluidas) {
+    public void setMissoesConcluidas(int missoesConcluidas) { 
         this.missoesConcluidas = missoesConcluidas;
     }
 
@@ -61,34 +61,34 @@ public class Colonia implements Serializable, Identificavel {
         return new ArrayList<>(habitantes); //vai devolver uma cópia, para ngm alterar a lista por fora
     }
 
-    public boolean adicionarHabitante(Habitante habitante) {
-        if (habitante == null || habitante.getEmail() == null) {
+    public boolean adicionarHabitante(Habitante habitante) { 
+        if (habitante == null || habitante.getEmail() == null) { //verifica se o habitante é nulo ou se o email é nulo antes de adicionar
             return false;
         }
 
-        for (int i = 0; i < habitantes.size(); i++) {
+        for (int i = 0; i < habitantes.size(); i++) { //verifica se o email do habitante já existe na lista de habitantes
             Habitante h = habitantes.get(i);
             if (h.getEmail() != null && h.getEmail().equalsIgnoreCase(habitante.getEmail().trim())) {
                 return false; //email duplicado
             }
         }
-        return habitantes.add(habitante);
+        return habitantes.add(habitante); //adiciona o habitante à lista e retorna true se for bem-sucedido
     }
 
-    public boolean removerHabitante(Habitante habitante) {
+    public boolean removerHabitante(Habitante habitante) { //remove o habitante da lista e retorna true se for bem-sucedido
         return habitantes.remove(habitante);
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || this.getClass() != obj.getClass()) return false;
-        Colonia c = (Colonia) obj;
+    public boolean equals(Object obj) { //verifica se dois objetos Colonia são iguais com base no ID
+        if (this == obj) return true;  //verifica se os objetos são o mesmo
+        if (obj == null || this.getClass() != obj.getClass()) return false; //verifica se o objeto é nulo ou se não é da mesma classe
+        Colonia c = (Colonia) obj; //verifica se o ID é igual
         return id == c.id;
     }
 
     @Override
-    public int hashCode(){
+    public int hashCode(){ //gera um código hash baseado no ID da Colonia
         return Integer.hashCode(id);
     }
 

@@ -3,6 +3,6 @@ public class NaoEncontradoException extends Exception{//se metermos implements S
     private static final long serialVersionUID = 1L;
 
     public NaoEncontradoException(String message) {
-        super(message);
+        super(message); //chama o construtor da superclasse Exception com a mensagem fornecida
     }
 }
